@@ -91,7 +91,7 @@ try{
   assert.equal(await page.locator('.featured-red-text').count(),0,'Colour previews belong in the cards rather than duplicating the selected colour above');
   const action=await page.locator('.html-reference-next').evaluate(el=>{const r=el.getBoundingClientRect(),panel=el.closest('.html-text-reference').getBoundingClientRect();return {right:panel.right-r.right,bottom:panel.bottom-r.bottom,height:r.height,radius:parseFloat(getComputedStyle(el).borderRadius)};});
   assert.equal(action.height,44);
-  assert.equal(action.radius,9);
+  assert.equal(action.radius,8);
   assert.ok(Math.abs(action.right-5)<=1 && Math.abs(action.bottom-5)<=1,'Continue has the same four-pixel clearance inside the panel border as Check code');
   assert.equal(await page.locator('.font-featured-example>span').count(),0,'Long explanation lives in book view');
   assert.equal(await page.locator('.colour-example-grid').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);

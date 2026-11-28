@@ -2538,3 +2538,21 @@ html[data-theme] .mobile-file-content pre>code{display:block;white-space:inherit
  html[data-theme] .padding-reference .padding-preview>.browser-page-preview{flex:1}
  html[data-theme] .padding-reference .padding-preview .browser-result-preview{flex:1 0 var(--padding-canvas-height)}
 }
+
+/* Lesson surfaces share one corner size, including nested source cards. */
+:root{--lesson-radius:8px;--lesson-gutter:8px}
+html[data-theme] .lesson-shell :is(.editor-panel,.console-panel,.feedback,.reference-card,.breakdown-part,.input-runtime-editor,.runtime-command,.html-text-reference,.text-reference-preview,.font-reference-preview,.pages-reference-preview,.css-reference-preview,.comparison-reference-preview,.comparison-card,.stylesheet-file,.html-tag-example,.html-reference-next,.reference-next,.layout-choice,.colour-lesson-link,.html-file-launcher),
+html[data-theme] .reference-workspace .browser-page-preview,
+html[data-theme] .pages-reference-preview .file-pair article,
+html[data-theme] .language-comparison .comparison-card,
+html[data-theme] .workspace>.feedback button{border-radius:var(--lesson-radius)}
+/* Editor contents are clipped; terminals retain room for diagnostic popovers. */
+html[data-theme] :is(.editor-panel>.panel-bar,.editor-panel .file-tab){border-radius:0}
+html[data-theme] .console-panel>.console-bar{border-radius:var(--lesson-radius) var(--lesson-radius) 0 0}
+html[data-theme] .console-panel>.console-body{border-radius:0 0 var(--lesson-radius) var(--lesson-radius)}
+.html-tag-example>.visual-example-choice{border-radius:inherit}
+/* The same gutters surround titles, file cards and selectable examples. */
+.reference-workspace .html-text-reference>.font-featured-example,
+.reference-workspace .html-text-reference>.html-tag-grid{padding:var(--lesson-gutter)}
+.reference-workspace .html-text-reference>.html-tag-grid{scroll-padding-block:var(--lesson-gutter)}
+.reference-workspace .html-text-reference>.html-tag-grid+.html-reference-footer{margin-top:4px}

@@ -30,6 +30,8 @@ try {
     assert.ok(!labelFont.includes('Lucida'),'font name stays in the readable interface font');
     const example=await page.locator('.font-featured-example').boundingBox();
     assert.ok(example.y>=0&&example.y+example.height<viewport.height,'featured code example is easy to find');
+    assert.deepEqual(await page.locator('.font-featured-example').evaluate(el=>{const s=getComputedStyle(el);return [s.paddingLeft,s.paddingRight];}),['8px','8px'],'HTML and CSS font examples share the same horizontal inset');
+    for(const surface of await page.locator('.html-text-reference,.stylesheet-file,.html-tag-example,.html-reference-next').evaluateAll(es=>es.map(el=>({surface:el.className,radius:getComputedStyle(el).borderRadius}))))assert.equal(surface.radius,'8px',`${surface.surface} shares the lesson corner size`);
     if(viewport.width>850) {
       assert.equal(await page.locator('.app-header').isVisible(),false,'reference page has no extra desktop navbar');
       assert.equal(await page.getByRole('button',{name:'Settings'}).isVisible(),true,'reference actions stay available');
@@ -41,6 +43,12 @@ try {
     assert.deepEqual(clipped,[],`${theme} ${viewport.width}: examples stay readable without clipping`);
     const last=await page.locator('[data-font="system-ui"]').boundingBox();
     if(viewport.height>=900) assert.ok(last.y+last.height<=viewport.height,`${theme}: final example stays on screen`);
+    const selected=page.locator('[data-font="Courier New"]');
+    await selected.scrollIntoViewIfNeeded();
+    const revealed=await selected.evaluate(el=>{const card=el.getBoundingClientRect(),grid=el.closest('.font-example-grid').getBoundingClientRect(),footer=el.closest('.html-text-reference').querySelector('footer').getBoundingClientRect();return {card:{top:card.top,bottom:card.bottom},grid:{top:grid.top,bottom:grid.bottom},footerTop:footer.top};});
+    assert.ok(revealed.card.top>=revealed.grid.top-1&&revealed.card.bottom<=revealed.grid.bottom+1,'The selected font card can be fully revealed inside its scrolling grid');
+    assert.ok(revealed.grid.bottom<=revealed.footerTop-3,'Scrolling examples keep a clear gap above the footer');
+    assert.ok(revealed.card.bottom<=revealed.footerTop-3,'The selected font card does not overlap the Continue action');
     if(viewport.width===1440&&theme==='light'&&language==='html') await page.locator('.html-text-reference').screenshot({path:'/tmp/codestep-fonts-preview.png'});
     console.log(`PASS ${language} ${theme} ${viewport.width}x${viewport.height}: 20 font examples remain readable without clipping`);
   }

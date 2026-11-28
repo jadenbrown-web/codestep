@@ -40,6 +40,10 @@ try{
    assert.ok(Math.max(...centers)-Math.min(...centers)<1,'toolbar controls share a center line');
   }
   const root=page.locator('.reference-workspace');
+  const surfaces=await root.locator('.html-text-reference,.pages-reference-preview,.stylesheet-file,.file-pair article,.browser-page-preview,.html-tag-example,.html-reference-next,.reference-next').evaluateAll(es=>es.map(el=>({surface:el.className,radius:getComputedStyle(el).borderRadius})));
+  assert.ok(surfaces.length>0);
+  for(const surface of surfaces)assert.equal(surface.radius,'8px',`${language}/${kind}: ${surface.surface} shares the lesson corner size`);
+  if(kind!=='pages')assert.deepEqual(await root.locator('.font-featured-example').evaluate(el=>{const s=getComputedStyle(el);return [s.paddingLeft,s.paddingRight];}),['8px','8px'],'Every featured example uses the same horizontal inset');
   if(kind!=='pages'){const selected=root.locator('.html-tag-example[data-example="true"]');assert.equal(await selected.count(),1,'Each reference has one selected example');const colours=await selected.evaluate(e=>{const swatch=document.createElement('i');swatch.style.background='var(--app-selected)';e.appendChild(swatch);const result=[getComputedStyle(e).backgroundColor,getComputedStyle(swatch).backgroundColor];swatch.remove();return result;});assert.equal(colours[0],colours[1],'Font, text, colour and border choices share a visible flat highlight');}
   if(kind==='text'){
     const cards=await root.locator('.html-tag-code').evaluateAll(es=>es.map(el=>({base:getComputedStyle(el).color,colours:[...el.querySelectorAll('span')].map(span=>getComputedStyle(span).color)})));
