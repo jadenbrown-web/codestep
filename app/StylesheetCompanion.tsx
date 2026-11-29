@@ -12,7 +12,12 @@ export function linkedStylesheetHtml(content=''){
 export default function StylesheetCompanion({html='',selector,onOpenHtml,onOpenLesson,renderCode}:{html?:string;selector?:string;onOpenHtml?:()=>void;onOpenLesson?:()=>void;renderCode:(value:string,language:'html')=>ReactNode}){
  const code=linkedStylesheetHtml(html),id=useId();
  const [mobile,setMobile]=useState(false),[open,setOpen]=useState(false);
- const dialog=useRef<HTMLDialogElement>(null),launcher=useRef<HTMLButtonElement>(null);
+ const dialog=useRef<HTMLDialogElement>(null),launcher=useRef<HTMLButtonElement>(null),backdropPress=useRef(false);
+ const isBackdrop=(event:React.MouseEvent<HTMLDialogElement>|React.PointerEvent<HTMLDialogElement>)=>{
+  if(event.target!==event.currentTarget)return false;
+  const bounds=event.currentTarget.getBoundingClientRect();
+  return event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom;
+ };
  useEffect(()=>{
   const media=window.matchMedia('(max-width: 850px)');
   const update=()=>setMobile(media.matches);update();media.addEventListener('change',update);
@@ -35,12 +40,12 @@ export default function StylesheetCompanion({html='',selector,onOpenHtml,onOpenL
    if(launcher.current?.isConnected)launcher.current.focus({preventScroll:true});
   };
  },[open,id]);
- const explanation=<p>The link loads <code>styles.css</code> from the same folder. Its <code>href</code> must match that filename.{selector&&<> The <code>{selector}</code> selector matches <code>{`<${selector}>`}</code> elements here.</>}</p>;
+ const explanation=<p id={`${id}-help`}>The link loads <code>styles.css</code> from the same folder. Its <code>href</code> must match that filename.{selector&&<> The <code>{selector}</code> selector matches <code>{`<${selector}>`}</code> elements here.</>}</p>;
  const lesson=onOpenLesson??onOpenHtml;
  if(mobile)return <>
-  <button ref={launcher} className="html-file-launcher" onClick={()=>setOpen(true)} aria-haspopup="dialog">View HTML file<span aria-hidden="true">index.html</span></button>
-  {open&&createPortal(<dialog ref={dialog} className="mobile-html-file-view" aria-labelledby={`${id}-title`} onKeyDown={event=>{if(event.key==="Escape")event.stopPropagation();}} onCancel={event=>{event.preventDefault();setOpen(false);}}>
-   <header className="mobile-file-heading"><button className="mobile-file-back" aria-label="Back to CSS" onClick={()=>setOpen(false)} autoFocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>CSS</span></button><h1 id={`${id}-title`}>index.html</h1><CopyCodeButton iconOnly code={code} label="matching HTML file"/></header>
+  <button ref={launcher} className="html-file-launcher" onClick={()=>setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-file`}>View HTML file<span aria-hidden="true">index.html</span></button>
+  {open&&createPortal(<dialog ref={dialog} id={`${id}-file`} className="mobile-html-file-view" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={`${id}-help`} onPointerDown={event=>{backdropPress.current=isBackdrop(event);}} onClick={event=>{if(backdropPress.current&&isBackdrop(event))setOpen(false);backdropPress.current=false;}} onKeyDown={event=>{if(event.key==="Escape")event.stopPropagation();}} onCancel={event=>{event.preventDefault();setOpen(false);}}>
+   <header className="mobile-file-heading"><h1 id={`${id}-title`}>index.html</h1><CopyCodeButton iconOnly code={code} label="matching HTML file"/><button className="mobile-file-back" aria-label="Back to CSS" title="Close HTML file" onClick={()=>setOpen(false)} autoFocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
    <div className="mobile-file-content"><pre><code className="file-example-code companion-html-code" tabIndex={0}>{renderCode(code,'html')}</code></pre>{explanation}
     {lesson&&<button className="stylesheet-lesson-link" onClick={()=>{setOpen(false);lesson();}}>Open HTML lesson</button>}
    </div>

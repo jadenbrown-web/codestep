@@ -57,11 +57,11 @@ try{
     assert.equal(m.wide,false,`${kind}/${language}: enlarged code and choices stay within the card`);
     assert.ok(m.controls.top-m.featured.bottom<=24,`${kind}: controls remain directly after code`);
     assert.ok(m.preview.top-m.controls.bottom<=24,`${kind}: preview follows controls without a spacer`);
-    if(width>850){assert.equal(m.font,13,'Desktop code keeps its existing size');if(kind!=='padding')assert.equal(m.browser.height,{alignment:170,positioning:220,'combined-styles':140}[kind],'Desktop previews retain their standard sizes');}
+    if(width>850){assert.equal(m.font,13,'Desktop code keeps its existing size');if(kind!=='padding')assert.ok(m.browser.height>={alignment:170,positioning:220,'combined-styles':140}[kind],'Desktop previews use spare space without shrinking the standard canvas');}
     else {assert.ok(Math.abs(m.font-(13+3*m.room))<.05,`${kind}/${language}: CSS and HTML code share the readable size`);}
-    if(width<=850&&Number.isFinite(m.fill)){
-     assert.ok(Math.abs(m.root.bottom-m.contentBottom)<=3,`${kind}: fitting phone reference uses the workspace bottom: ${JSON.stringify(m)}`);
-     assert.ok(m.scroll<=m.client+2,`${kind}: fitting phone content does not require extra scrolling`);
+    if(Number.isFinite(m.fill)){
+     assert.ok(Math.abs(m.root.bottom-m.contentBottom)<=3,`${kind}: fitting reference uses the workspace bottom: ${JSON.stringify(m)}`);
+     assert.ok(m.scroll<=m.client+2,`${kind}: fitting content does not require extra scrolling`);
     }
     const footer=page.locator('.layout-reference footer button,.padding-reference footer button');await footer.scrollIntoViewIfNeeded();
     const reachable=await footer.evaluate(el=>{const r=el.getBoundingClientRect(),pane=el.closest('.layout-reference,.padding-reference').getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {height:r.height,inside:r.top>=pane.top-1&&r.bottom<=pane.bottom+1,hit:hit===el||el.contains(hit)};});
@@ -82,7 +82,7 @@ try{
     await page.getByRole('button',{name:'Courier New',exact:true}).click();const retained=await page.locator('.layout-primary-code').textContent();
     await page.setViewportSize({width:390,height:568});const compact=await verifyFlow('combined-styles');
     await page.setViewportSize({width:390,height:850});const recovered=await verifyFlow('combined-styles');assert.ok(Number.isFinite(recovered.fill)&&recovered.font>compact.font,'Room recovers after shrinking and growing the same phone page');
-    await page.setViewportSize({width:1400,height:900});await settle();const desktop=await metric();assert.equal(desktop.font,13);assert.equal(desktop.browser.height,140);assert.equal(Number.isFinite(desktop.fill),false,'Desktop clears adaptive height');
+    await page.setViewportSize({width:1400,height:900});await settle();const desktop=await metric();assert.equal(desktop.font,13);assert.ok(desktop.browser.height>140,'Desktop spends spare height on the live preview');assert.ok(Number.isFinite(desktop.fill),'Desktop fills its available workspace');assert.equal(desktop.room,0,'Desktop keeps its standard type and controls');
     await page.setViewportSize({width:390,height:850});await verifyFlow('combined-styles');assert.equal(await page.locator('.layout-primary-code').textContent(),retained,'Resize transitions preserve the selected example');
    }
    for(const name of ['Right','Blue','Georgia'])await page.getByRole('button',{name,exact:true}).click();await settle();

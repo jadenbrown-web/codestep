@@ -42,7 +42,7 @@ try{
    assert.ok(boxes[2].top-boxes[1].bottom<=(width<=850?18:13),'Preview follows the controls');
    assert.ok(boxes[3].top-boxes[2].bottom<=12,'No reserved blank space below the preview');
    const box=await page.locator('.layout-preview .browser-page-preview').boundingBox(),minimum={alignment:170,positioning:220,'combined-styles':140}[kind];
-   if(width>850)assert.equal(box.height,minimum,'Desktop keeps its standard preview size');
+   if(width>850){assert.ok(box.height>=minimum,'Desktop canvas never shrinks below its standard size');const fill=await page.locator('.layout-reference').evaluate(el=>({filled:!!el.style.getPropertyValue('--reference-fill-height'),bottom:el.getBoundingClientRect().bottom,workspace:el.parentElement.getBoundingClientRect().bottom-parseFloat(getComputedStyle(el.parentElement).paddingBottom)}));if(fill.filled){assert.ok(Math.abs(fill.bottom-fill.workspace)<=3,'Desktop preview uses available workspace height');assert.ok(box.height>minimum,'Spare desktop space expands the preview');}}
    else{
     assert.ok(box.height>=minimum,'Phone preview never shrinks below the standard canvas');
     const fit=await page.locator('.layout-reference').evaluate(el=>{const workspace=el.parentElement,s=getComputedStyle(workspace);return {cardHeight:el.getBoundingClientRect().height,available:workspace.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),scroll:el.scrollHeight,client:el.clientHeight,wide:el.scrollWidth>el.clientWidth+1,filled:!!el.style.getPropertyValue('--reference-fill-height')};});

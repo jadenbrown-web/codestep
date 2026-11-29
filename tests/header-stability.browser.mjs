@@ -78,6 +78,11 @@ try{
    if(width===1952&&theme==='dark'&&kind==='pages')await page.screenshot({path:'/tmp/codestep-pages-clean.png'});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   }
+  if(width>850)for(const language of ['html','css']){
+   await render();await page.locator(language==='html'?'.course-card.py-card':'.course-card.css-card').click();
+   const alignment=await page.locator('.editor-panel').evaluate(el=>{const bar=el.querySelector('.panel-bar').getBoundingClientRect(),settings=el.querySelector('.settings-button').getBoundingClientRect();return {right:bar.right,settingsRight:settings.right,height:settings.height};});
+   assert.ok(Math.abs(alignment.right-alignment.settingsRight)<1,`${language}: the final Settings slot reaches the file header edge without an empty Compare slot`);assert.equal(alignment.height,44);
+  }
   assert.deepEqual(errors,[]);console.log(`PASS ${width} ${theme}: full C# filename, single demo frame, clean HTML files and stable shared toolbar slots`);await page.close();
  }
 }finally{await browser.close();}

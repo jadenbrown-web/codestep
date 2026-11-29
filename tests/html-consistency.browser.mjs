@@ -40,6 +40,10 @@ try{
    assert.ok(Math.max(...centers)-Math.min(...centers)<1,'toolbar controls share a center line');
   }
   const root=page.locator('.reference-workspace');
+  if(width>850&&kind!=='pages'){
+   const centres=await root.locator('.font-example-heading,.font-featured-example .desktop-pane-actions button').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().height).map(e=>{const r=e.getBoundingClientRect();return r.top+r.height/2;}));
+   assert.ok(Math.max(...centres)-Math.min(...centres)<1,'Reference titles and toolbar icons share the standard header centre');
+  }
   const surfaces=await root.locator('.html-text-reference,.pages-reference-preview,.stylesheet-file,.file-pair article,.browser-page-preview,.html-tag-example,.html-reference-next,.reference-next').evaluateAll(es=>es.map(el=>({surface:el.className,radius:getComputedStyle(el).borderRadius})));
   assert.ok(surfaces.length>0);
   for(const surface of surfaces)assert.equal(surface.radius,'8px',`${language}/${kind}: ${surface.surface} shares the lesson corner size`);
@@ -148,6 +152,17 @@ try{
    assert.deepEqual(await rounded.evaluate(e=>{const s=getComputedStyle(e);return [s.borderTopStyle,s.borderTopColor,s.borderRadius,s.backgroundColor];}),['dotted','rgb(0, 0, 255)','12px','rgb(255, 255, 255)']);
    assert.equal(await root.locator('.stylesheet-primary-code').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)','Code uses the flat reference surface');
    await page.screenshot({path:`/tmp/flat-border-${width}-${theme}.png`});
+   if(width===390){
+    for(const height of [700,568]){
+     await page.setViewportSize({width,height});
+     const flow=await root.locator('.border-reference').evaluate(el=>{el.scrollTop=0;const grid=el.querySelector('.border-example-grid');return {scroll:el.scrollHeight,height:el.clientHeight,gridScroll:grid.scrollHeight,gridHeight:grid.clientHeight,clipped:[...grid.children].filter(card=>card.scrollHeight>card.clientHeight+1||card.scrollWidth>card.clientWidth+1).length};});
+     assert.ok(flow.gridScroll<=flow.gridHeight+1,'Border examples have no nested scrolling area');assert.equal(flow.clipped,0,'Compact border cards retain their labels and sample borders');
+     if(height===700)assert.ok(flow.scroll<=flow.height+1,'All six border examples fit on a standard phone');
+     else assert.ok(flow.scroll>flow.height,'A short phone scrolls the whole lesson instead of clipping examples');
+     const next=root.locator('.html-reference-next');await next.scrollIntoViewIfNeeded();assert.equal(await next.isVisible(),true,'Continue remains available after the examples');
+    }
+    await page.setViewportSize({width,height:900});await root.locator('.border-reference').evaluate(el=>el.scrollTop=0);
+   }
    await root.getByRole('button',{name:'Show Solid border code',exact:true}).click();
    await root.getByRole('button',{name:'Copy border example code',exact:true}).click();
    assert.equal(await page.evaluate(()=>window.copied.at(-1)),'p.notice {\n  border: 5px solid red;\n}');

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
-import {inHtmlFile,openHtmlLesson} from './web-file-helpers.mjs';
+import {inHtmlFile,openHtmlFile,phoneFileView,openHtmlLesson} from './web-file-helpers.mjs';
 const source=fs.readFileSync('app/page.tsx','utf8');
 const start=source.indexOf('{',source.indexOf('const lessons:'));
 const lessons=JSON.parse(source.slice(start,source.indexOf('\n};',start)+2));
@@ -60,6 +60,14 @@ try{
   if(width<=850){assert.equal(await page.locator('.stylesheet-file-pair .stylesheet-companion').count(),0,'The HTML file does not take space beneath phone CSS');assert.equal(await page.getByRole('button',{name:'View HTML file',exact:true}).count(),1);}
   const html=await copy('Copy matching HTML file code'),css=await copy('Copy padding example code');
   assert.equal(html,'<link rel="stylesheet" href="styles.css">\n<p>Welcome to my website</p>\n<p>Thank you for visiting</p>');assert.doesNotMatch(html,/style=/);
+  if(width<=850){
+   const before=await code();
+   await openHtmlFile(page,width);await page.keyboard.press('Escape');await phoneFileView(page).waitFor({state:'detached'});await page.waitForFunction(()=>!window.history.state?.codestepHtmlFile);
+   assert.equal(await page.getByRole('button',{name:'View HTML file',exact:true}).evaluate(el=>document.activeElement===el),true,'Escape closes the popup and restores the file launcher');
+   await openHtmlFile(page,width);await page.mouse.click(4,4);await phoneFileView(page).waitFor({state:'detached'});await page.waitForFunction(()=>!window.history.state?.codestepHtmlFile);
+   assert.equal(await code(),before,'Dismissing the popup preserves CSS choices');
+   assert.equal(await page.getByRole('button',{name:'View HTML file',exact:true}).evaluate(el=>document.activeElement===el),true,'Backdrop dismissal restores the file launcher');
+  }
   const saved=await browser.newPage({viewport:{width,height:700}});
   await saved.route('https://saved-example.test/**',route=>route.fulfill({contentType:route.request().url().endsWith('.css')?'text/css':'text/html',body:route.request().url().endsWith('.css')?css:html}));
   await saved.goto('https://saved-example.test/index.html');const loaded=await saved.locator('p').evaluateAll(measure);assert.deepEqual(loaded.map(x=>x.padding),[expected,expected]);assert.equal(loaded[0].background,'rgba(0, 0, 0, 0)');assert.equal(loaded[0].textInset,expected[3]);await saved.close();

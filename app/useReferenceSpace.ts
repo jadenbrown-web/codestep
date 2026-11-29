@@ -10,11 +10,13 @@ export default function useReferenceSpace(content:string){
   const update=()=>{
    card.style.removeProperty('--reference-fill-height');
    card.style.setProperty('--reference-room','0');
-   if(!window.matchMedia('(max-width: 850px)').matches)return;
+   const mobile=window.matchMedia('(max-width: 850px)').matches;
    const style=getComputedStyle(workspace);
    const available=Math.floor(workspace.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom));
    const compact=Math.ceil(card.scrollHeight);
    if(compact>available||card.scrollWidth>card.clientWidth+1)return;
+   // Desktop keeps the standard type size and spends spare room on the canvas.
+   if(!mobile){card.style.setProperty('--reference-fill-height',`${available}px`);return;}
    const fits=()=>Math.ceil(card.scrollHeight)<=available&&card.scrollWidth<=card.clientWidth+1;
    let low=0,high=1;
    card.style.setProperty('--reference-room',String(high));

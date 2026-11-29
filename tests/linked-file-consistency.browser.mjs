@@ -33,6 +33,12 @@ try{
   };
   const byKind=kind=>lessons.css.find(lesson=>lesson.referenceKind===kind);
   const cssCode=()=>page.locator('.stylesheet-primary-code').textContent();
+  const matchingLink=()=>page.locator('.font-featured-example>.colour-lesson-link');
+  const matchingLinkPlacement=async()=>{
+   assert.equal(await matchingLink().count(),1,'Paired lessons expose one direct matching-language link');
+   const placement=await matchingLink().evaluate(link=>{const featured=link.parentElement,title=featured.querySelector('.font-example-heading').getBoundingClientRect(),source=featured.querySelector('.stylesheet-file-pair,.visual-example-code').getBoundingClientRect(),button=link.getBoundingClientRect();return {visible:button.height>=44,afterTitle:button.top>=title.bottom-1,beforeCode:button.bottom<=source.top+1};});
+   assert.deepEqual(placement,{visible:true,afterTitle:true,beforeCode:true},'The HTML/CSS switch always follows the title and precedes the example code');
+  };
   const copy=async locator=>{await locator.click();return page.evaluate(()=>window.copied);};
   const copyFiles=async()=>({css:await copy(page.locator('.stylesheet-file-pair>.stylesheet-file').first().locator('.copy-code-button')),html:await inHtmlFile(page,width,file=>copy(file.getByRole('button',{name:'Copy matching HTML file code',exact:true}))) });
   const setRange=async(name,value)=>{const slider=page.getByRole('slider',{name,exact:true});await slider.scrollIntoViewIfNeeded();await slider.evaluate((el,value)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,String(value));el.dispatchEvent(new Event('input',{bubbles:true}));},value);};
@@ -69,13 +75,20 @@ try{
    await left.waitFor();const a=await left.boundingBox();
    if(width>850){await right.waitFor();const b=await right.boundingBox();assert.ok(a.x+a.width<=b.x+1,'Every desktop stylesheet remains left of its matching HTML file');}
    else{assert.equal(await page.locator('.companion-html-code').count(),0,'Phone CSS pane no longer includes stacked HTML');assert.equal(await page.locator('.stylesheet-companion').count(),0);assert.equal(await page.getByRole('button',{name:'View HTML file',exact:true}).count(),1);}
+   if(lesson.referenceOnly&&lesson.referenceKind!=='css'){
+    await matchingLinkPlacement();const before=await cssCode();
+    await page.getByRole('button',{name:'See matching HTML →',exact:true}).click();await matchingLinkPlacement();
+    const htmlKind=lesson.referenceKind==='colours'?'named-colours':lesson.referenceKind;
+    assert.equal(await page.locator('.lesson-copy h1').textContent(),lessons.html.find(item=>item.referenceKind===htmlKind).title,'The direct link opens the corresponding HTML lesson');
+    await matchingLink().click();assert.equal(await cssCode(),before,'The direct return link retains the CSS example');
+   }
    if(width<=850&&lesson.referenceKind==='padding')await page.screenshot({path:`/tmp/mobile-css-main-${width}-${theme}.png`});
    await inHtmlFile(page,width,async file=>{
     assert.match(await file.locator('.companion-html-code').textContent(),/<link rel="stylesheet" href="styles\.css">/);
     for(const button of await file.locator('.copy-code-button').all())await flatCopy(button);
     if(width<=850){
      assert.equal(await file.locator('header').count(),1,'HTML file view has one header');assert.equal(await file.locator('header h1').textContent(),'index.html');
-     const box=await file.boundingBox();assert.ok(box.width>=width-1&&box.height>=(width===320?568:700)-1,'The file gets its own full phone screen');assert.equal(await file.evaluate(el=>el.scrollTop),0,'HTML opens at the beginning of the file');
+     const box=await file.boundingBox(),height=width===320?568:700;assert.ok(box.x>=10&&box.y>0&&box.width<=width-20&&box.height<=Math.min(height*.8,height-24)+1,'The HTML source opens in an inset popup instead of covering the phone');assert.equal(await file.locator('.mobile-file-content').evaluate(el=>el.scrollTop),0,'HTML opens at the beginning of the file');
      if(lesson.referenceKind==='padding')await page.screenshot({path:`/tmp/mobile-html-file-${width}-${theme}.png`});
     }
    });

@@ -28,6 +28,11 @@ try{
   const editor=page.getByRole('textbox',{name:'Code editor',exact:true});
   const style=()=>activate(page.getByRole('button',{name:'Style this paragraph in CSS →',exact:true}));
   const back=()=>activate(page.getByRole('button',{name:'← HTML ID lesson',exact:true}));
+  const switchPosition=async()=>{
+   const placement=await page.locator('.paired-lesson-navigation').evaluate(el=>{const panel=el.closest('.editor-panel'),bar=panel.querySelector('.panel-bar').getBoundingClientRect(),body=panel.querySelector('.editor-body').getBoundingClientRect(),link=el.querySelector('button').getBoundingClientRect();return {afterFileBar:link.top>=bar.bottom-1,beforeCode:link.bottom<=body.top+1,height:link.height};});
+   assert.ok(placement.afterFileBar&&placement.beforeCode&&placement.height>=44,'The matching HTML/CSS lesson link stays above the code in both directions');
+   assert.equal(await page.locator('.feedback .linked-id-action').count(),0,'Lesson navigation is independent of quiz feedback');
+  };
   const check=()=>activate(page.getByRole('button',{name:'Check code',exact:true}));
   const paragraph=page.frameLocator('iframe.browser-result-preview').locator('p');
   const colour=async()=>{await paragraph.waitFor();return paragraph.evaluate(el=>getComputedStyle(el).color);};
@@ -40,7 +45,7 @@ try{
   }else{await activate(page.locator('.course-card.py-card'));await choose(html.title);}
 
   assert.ok(await page.getByRole('button',{name:'Style this paragraph in CSS →',exact:true}).isVisible(),'HTML can always switch to CSS');
-  await style();await back();
+  await switchPosition();await style();await switchPosition();await back();
   assert.equal(await editor.inputValue(),'','An empty HTML draft survives switching');
   assert.equal(await page.getByRole('button',{name:'Next lesson →',exact:true}).count(),0,'Switching does not mark HTML correct');
   const unfinishedHtml='<p id="p1">Work in progress';
@@ -77,7 +82,7 @@ try{
   assert.equal(await paragraph.getAttribute('id'),'p1');
   assert.ok(await page.getByRole('button',{name:'Next lesson →',exact:true}).isVisible());
   const actions=await page.locator('.lesson-feedback-actions button').evaluateAll(es=>es.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom};}));
-  assert.ok(actions.every(box=>box.left>=0&&box.right<=width&&box.bottom<=844),'Both lesson actions fit the phone/desktop viewport');
+  assert.ok(actions.every(box=>box.left>=0&&box.right<=width&&box.bottom<=844),'The quiz action fits the phone/desktop viewport');
   if(theme==='dark')await page.screenshot({path:`/tmp/codestep-linked-ids-${width}.png`});
   await back();assert.equal(await editor.inputValue(),htmlAttempt);assert.equal(await colour(),'rgb(0, 0, 0)');
   await style();assert.equal(await editor.inputValue(),cssAttempt);assert.equal(await colour(),'rgb(0, 0, 255)','The checked CSS result is restored');

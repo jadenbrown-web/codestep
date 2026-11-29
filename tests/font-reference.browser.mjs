@@ -22,7 +22,8 @@ try {
     if(language==='css'){
       assert.equal(await page.locator('.stylesheet-file-pair .stylesheet-file').count(),viewport.width<=850?1:2);
       assert.deepEqual(await page.locator('.stylesheet-file header>b').allTextContents(),viewport.width<=850?['styles.css']:['styles.css','index.html']);
-      await inHtmlFile(page,viewport.width,async file=>{assert.match(await file.locator('.companion-html-code').textContent(),/<link rel="stylesheet" href="styles.css">\n<p>Courier New<\/p>/);if(viewport.width<=850){assert.equal(await file.locator('header h1').textContent(),'index.html');assert.equal(await file.getByRole('button',{name:'Open HTML lesson',exact:true}).count(),1);}else assert.equal(await file.getByRole('button',{name:'See matching HTML →',exact:true}).count(),1);});
+      assert.equal(await page.locator('.font-featured-example>.matching-html-lesson-link').count(),1,'The matching HTML lesson is available above the code on every screen');
+      await inHtmlFile(page,viewport.width,async file=>{assert.match(await file.locator('.companion-html-code').textContent(),/<link rel="stylesheet" href="styles.css">\n<p>Courier New<\/p>/);if(viewport.width<=850){assert.equal(await file.locator('header h1').textContent(),'index.html');assert.equal(await file.getByRole('button',{name:'Open HTML lesson',exact:true}).count(),1);}else assert.equal(await file.getByRole('button',{name:'See matching HTML →',exact:true}).count(),0,'Desktop navigation is above both files rather than buried in the HTML card');});
     }else assert.equal(await page.getByRole('button',{name:'See matching CSS →',exact:true}).count(),1);
     assert.equal(await page.locator('[data-font] code').count(),0);
     assert.equal(await page.locator('.font-example-label').count(),20);

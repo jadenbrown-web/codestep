@@ -16,8 +16,8 @@ export default function TextColourReference({onNext,onOpenHex,actions,renderCode
  return <section className="html-text-reference css-visual-reference named-text-colour-reference" aria-label="Text colour examples">
   <div className="font-featured-example">
    <div className="font-example-heading"><b>Example · {colour} {noun}</b><div className="desktop-pane-actions">{actions}</div></div>
-   <div className="visual-example-code css-featured-code"><code className="example-syntax-code">{renderCode(example)}</code><CopyCodeButton iconOnly code={example} label="text colour example"/></div>
    <button className="colour-lesson-link" onClick={onOpenHex}>See {colourName} as a hex value in CSS →</button>
+   <div className="visual-example-code css-featured-code"><code className="example-syntax-code">{renderCode(example)}</code><CopyCodeButton iconOnly code={example} label="text colour example"/></div>
   </div>
   <div className="html-tag-grid named-text-colour-grid">{WEB_COLOURS.map(([name,hex])=><article className="html-tag-example" data-text-colour={name} data-example={name===colourName||undefined} key={name}>
    <button className="visual-example-choice" aria-label={`Show ${name} ${noun} code`} aria-pressed={name===colourName} onClick={()=>onColourChange(name)}><div className="named-text-colour-preview" style={{backgroundColor:sampleBackdrop(hex)}}>{React.createElement(tag,{style:{color:name.toLowerCase()}},`This color is ${name.toLowerCase()}`)}</div></button>
