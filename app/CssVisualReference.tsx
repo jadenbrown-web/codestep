@@ -22,7 +22,7 @@ export default function CssVisualReference({kind,onNext,actions,renderCode,colou
  const [localColour,setLocalColour]=useState(colourName);
  const [name,hex]=WEB_COLOURS.find(([name])=>name===(onColourChange?colourName:localColour))??WEB_COLOURS[0];
  const example=colours?`p {\n  color: ${hex};\n}`:`p.notice {\n  ${selected.css.replace('; ', ';\n  ')}\n}`;
- return <section className={`html-text-reference css-visual-reference linked-files-reference ${colours?'colour-reference':'border-reference'}`} aria-label={colours?'Hex colour examples':'Border examples'}>
+ return <section className={`html-text-reference css-visual-reference linked-files-reference ${colours?'colour-reference has-matching-lesson':'border-reference'}`} aria-label={colours?'Hex colour examples':'Border examples'}>
   <div className="font-featured-example">
    <div className="font-example-heading"><b>{colours?`Example · ${name} text`:`Example · ${selected.name}`}</b><div className="desktop-pane-actions">{actions}</div></div>
    <StylesheetExample css={example} html={colours?`<p>${name} text</p>`:'<p class="notice">Border text</p>'} copyLabel={colours?'hex colour example':'border example'} onOpenHtml={colours?onOpenTextColour:undefined} renderCode={renderCode}/>

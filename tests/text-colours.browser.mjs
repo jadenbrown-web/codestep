@@ -36,7 +36,7 @@ try{
   await selected('[data-text-colour="Blue"]');
   await activate(page.getByRole('button',{name:'Copy text colour example code',exact:true}));
   assert.equal(await page.evaluate(()=>window.copiedCode),'<p style="color: blue;">This color is blue</p>');
-  await activate(page.getByRole('button',{name:'See Blue as a hex value in CSS →',exact:true}));
+  await activate(page.getByRole('button',{name:'See matching CSS →',exact:true}));
   assert.equal(await code(),'p {\n  color: #0000FF;\n}');
   if(width<=850)await page.locator('[data-colour="Green"]').tap({position:{x:3,y:3}});else await page.getByRole('button',{name:'Use Green hex colour',exact:true}).click();
   assert.equal(await code(),'p {\n  color: #008000;\n}');
@@ -56,7 +56,7 @@ try{
   await openHtmlLesson(page,width);
   assert.equal(await code(),'<p style="color: green;">This color is green</p>');
   assert.match(await page.locator('.drawer-summary').textContent(),/0 of/,'Lesson links do not mark exercises complete');
-  await activate(page.getByRole('button',{name:'See Green as a hex value in CSS →',exact:true}));
+  await activate(page.getByRole('button',{name:'See matching CSS →',exact:true}));
   await activate(page.getByRole('button',{name:'Use White hex colour',exact:true}));
   await openHtmlLesson(page,width);
   assert.equal(await code(),'<p style="color: white;">This color is white</p>');
@@ -87,7 +87,7 @@ try{
   const preview=page.locator('[data-text-colour="White"] .named-text-colour-preview');
   assert.notEqual(await preview.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','White preview has a contrasting background');
   assert.equal(await page.locator('.named-text-colour-grid').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
-  await activate(page.getByRole('button',{name:'See White as a hex value in CSS →',exact:true}));
+  await activate(page.getByRole('button',{name:'See matching CSS →',exact:true}));
   assert.equal(await page.locator('.featured-red-text').count(),0,'Colour previews belong in the cards rather than duplicating the selected colour above');
   const action=await page.locator('.html-reference-next').evaluate(el=>{const r=el.getBoundingClientRect(),panel=el.closest('.html-text-reference').getBoundingClientRect();return {right:panel.right-r.right,bottom:panel.bottom-r.bottom,height:r.height,radius:parseFloat(getComputedStyle(el).borderRadius)};});
   assert.equal(action.height,44);

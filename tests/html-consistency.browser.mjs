@@ -4,9 +4,11 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import {inHtmlFile} from './web-file-helpers.mjs';
 const source=fs.readFileSync('app/page.tsx','utf8');
-const actions=source.slice(source.indexOf('  const lessonActions ='),source.indexOf('\n  const desktopHomeControls ='));
+const actionStart=source.indexOf('  const lessonActions =');
+const actions=source.slice(actionStart,source.indexOf('\n  const ',actionStart+1));
 const refStart=source.indexOf('{current!.referenceOnly ? <>');
-const reference=source.slice(refStart+1,source.indexOf(' : <>\n          <PracticeFiles css={language === "css"}>',refStart))+' : null';
+const refEnd=source.indexOf('}</> : <>',refStart);assert.ok(refEnd>refStart,'Reference fixture finds the complete lesson branch');
+const reference=source.slice(refStart+1,refEnd+4)+' : null';
 const guideStart=source.indexOf('{(language === "html" || language === "css") && <section className="browser-run-guide"');
 const highlighter=source.slice(source.indexOf('function HighlightedCode('),source.indexOf('\nfunction LearningCode('));
 const guide=source.slice(guideStart,source.indexOf('          {current!.runHint',guideStart));
@@ -53,7 +55,7 @@ try{
     const cards=await root.locator('.html-tag-code').evaluateAll(es=>es.map(el=>({base:getComputedStyle(el).color,colours:[...el.querySelectorAll('span')].map(span=>getComputedStyle(span).color)})));
     assert.equal(cards.length,18);
     assert.ok(cards.every(card=>card.colours.some(colour=>colour!==card.base)),'Every HTML card uses syntax colours');
-    if(width===390) assert.ok((await root.locator('.font-featured-example').boundingBox()).height<=110,'Phone featured heading stays compact');
+    if(width===390) assert.ok((await root.locator('.font-featured-example').boundingBox()).height<300,'Phone featured code leaves room for the text examples');
   }
   if(kind==='fonts'){
     assert.ok(await root.locator('[data-font]').evaluateAll(es=>es.every(el=>el.getBoundingClientRect().height<=84)),'Font cards are compact');
@@ -91,22 +93,14 @@ try{
    assert.equal(await root.locator('.font-featured-example').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px');
    assert.equal(await root.locator('.html-reference-footer').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
    if(language==='html'){
-    const pane=await root.locator('.font-featured-example').boundingBox();
-    const button=await root.locator('.font-featured-example .copy-code-button').boundingBox();
-    assert.ok(Math.abs(button.y-pane.y-(width>850?0:6))<1,'copy is at the main example top edge');
-    assert.ok(Math.abs(pane.x+pane.width-button.x-button.width-(width>850?88:6))<1,'copy is at the main example right edge');
-    if(width>850){
-     const icons=await root.locator('.font-featured-example .desktop-pane-actions button,.font-featured-example .copy-code-button').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().width).map(e=>{const b=e.getBoundingClientRect(),i=e.querySelector('svg').getBoundingClientRect();return {x:b.x,width:b.width,y:i.y+i.height/2};}).sort((a,b)=>a.x-b.x));
-     assert.ok(Math.max(...icons.map(i=>i.y))-Math.min(...icons.map(i=>i.y))<1,'All top-right glyphs share a baseline');
-     assert.equal(icons.length,3);
-     assert.ok(Math.abs(icons[1].x-icons[0].x-44)<1,'Copy and mode keep their standard editor slots');
-     assert.ok(Math.abs(icons[2].x-icons[1].x-44)<1,'Settings keeps the far-right slot');
-    }
-    const actions=root.locator('.font-example-heading .desktop-pane-actions');
-    if(width>850 && await actions.count()){
-     const box=await actions.boundingBox();
-     assert.ok(button.x+button.width<=box.x+1,'copy and navigation keep separate slots');
-    }
+    const file=root.locator('.html-example-file');
+    assert.equal(await file.count(),1,'The HTML source has its own file card');
+    assert.equal(await file.locator('header>b').textContent(),'index.html');
+    const copy=file.locator('header .copy-code-button');
+    const placement=await copy.evaluate(el=>{const box=el.getBoundingClientRect(),header=el.closest('header').getBoundingClientRect();return {width:box.width,height:box.height,inside:box.left>=header.left&&box.right<=header.right+1&&box.top>=header.top&&box.bottom<=header.bottom+1};});
+    assert.deepEqual(placement,{width:44,height:44,inside:true},'The HTML file copy control stays in its own header');
+    assert.equal(await root.locator('.font-example-heading .copy-code-button').count(),0,'Global lesson controls are separate from file copy controls');
+    assert.equal(await file.locator('.settings-button,.editor-mode-toggle').count(),0,'HTML files contain no global toolbar icons');
    }
   }
   if(kind==='css'||kind==='colours'){

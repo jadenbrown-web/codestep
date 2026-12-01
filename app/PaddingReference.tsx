@@ -1,7 +1,7 @@
 "use client";
 import React, {type ReactNode} from 'react';
 import BrowserResultPreview from './BrowserResultPreview';
-import CopyCodeButton from './CopyCodeButton';
+import HtmlExample from './HtmlExample';
 import {linkedStylesheetHtml} from './StylesheetCompanion';
 import StylesheetExample from './StylesheetExample';
 import useReferenceSpace from './useReferenceSpace';
@@ -27,9 +27,9 @@ export default function PaddingReference({language,options,onChange,onAlternate,
   return <label className="padding-slider" key={side}><span>{label}<output>{value}px</output></span><input type="range" min="0" max="48" step="1" value={value} aria-label={side==='all'?'Padding on all sides':`${label} padding`} aria-valuetext={`${value} pixels`} onChange={event=>side==='all'?changeAll(Number(event.target.value)):onChange({...options,[side]:Number(event.target.value)})}/></label>;
  };
  const top=options.top,bottom=options.mode==='all'?options.top:options.bottom;
- return <section ref={space} className="html-text-reference padding-reference" aria-label="Padding examples">
+ return <section ref={space} className="html-text-reference padding-reference has-matching-lesson" aria-label="Padding examples">
   <div className="font-featured-example"><div className="font-example-heading"><b>Example · Padding</b><div className="desktop-pane-actions">{actions}</div></div>
-   {language==='html'?<><button className="colour-lesson-link" onClick={onAlternate}>See matching CSS →</button><div className="visual-example-code css-featured-code"><code className="example-syntax-code padding-primary-code" tabIndex={0} aria-label="Lesson example code">{renderCode(code,'html')}</code><CopyCodeButton iconOnly code={code} label="padding example"/></div></>:<StylesheetExample css={code} html={example.companion} copyLabel="padding example" primaryClassName="padding-primary-code" onOpenHtml={onAlternate} renderCode={renderCode}/>}
+   {language==='html'?<><button className="colour-lesson-link" onClick={onAlternate}>See matching CSS →</button><HtmlExample code={code} copyLabel="padding example" codeClassName="padding-primary-code" visualClassName="css-featured-code" codeLabel="Lesson example code" renderCode={value=>renderCode(value,'html')}/></>:<StylesheetExample css={code} html={example.companion} copyLabel="padding example" primaryClassName="padding-primary-code" onOpenHtml={onAlternate} renderCode={renderCode}/>}
   </div>
   <div className="padding-reference-body"><div className="padding-mode" role="group" aria-label="Padding sides"><button aria-pressed={options.mode==='all'} onClick={()=>changeAll(options.top)}>All sides</button><button aria-pressed={options.mode==='sides'} onClick={()=>onChange({...options,mode:'sides'})}>Each side</button></div>
    <div className="padding-sliders">{options.mode==='all'?slider('all'):sides.map(slider)}</div>

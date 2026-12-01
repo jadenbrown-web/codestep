@@ -26,12 +26,15 @@ try{
    if(width===390)await activate(page.getByRole('button',{name:'Practice',exact:true}));
   };
   const editor=page.getByRole('textbox',{name:'Code editor',exact:true});
-  const style=()=>activate(page.getByRole('button',{name:'Style this paragraph in CSS →',exact:true}));
-  const back=()=>activate(page.getByRole('button',{name:'← HTML ID lesson',exact:true}));
+  const style=()=>activate(page.getByRole('button',{name:'See matching CSS →',exact:true}));
+  const back=()=>activate(page.getByRole('button',{name:'See matching HTML →',exact:true}));
+  let switchAnchor=null;
   const switchPosition=async()=>{
-   const placement=await page.locator('.paired-lesson-navigation').evaluate(el=>{const panel=el.closest('.editor-panel'),bar=panel.querySelector('.panel-bar').getBoundingClientRect(),body=panel.querySelector('.editor-body').getBoundingClientRect(),link=el.querySelector('button').getBoundingClientRect();return {afterFileBar:link.top>=bar.bottom-1,beforeCode:link.bottom<=body.top+1,height:link.height};});
-   assert.ok(placement.afterFileBar&&placement.beforeCode&&placement.height>=44,'The matching HTML/CSS lesson link stays above the code in both directions');
-   assert.equal(await page.locator('.feedback .linked-id-action').count(),0,'Lesson navigation is independent of quiz feedback');
+   const placement=await page.locator('.paired-lesson-navigation').evaluate(el=>{const heading=el.closest('.web-practice-heading'),workspace=el.closest('.workspace'),source=workspace.querySelector('.css-practice-files,.editor-panel').getBoundingClientRect(),link=el.querySelector('button').getBoundingClientRect();return {outsideEditor:!el.closest('.editor-panel'),inSharedHeading:!!heading,beforeCode:link.bottom<=source.top+1,x:link.left,y:link.top,height:link.height};});
+   assert.ok(placement.outsideEditor&&placement.inSharedHeading&&placement.beforeCode,'The ID matching-language link belongs to the shared heading above the editor');
+   assert.equal(placement.height,44,'ID navigation uses the same fixed link row as reference lessons');
+   if(switchAnchor)for(const key of ['x','y'])assert.ok(Math.abs(placement[key]-switchAnchor[key])<1,`The ID ${key} position stays fixed when moving between HTML and CSS`);else switchAnchor=placement;
+   assert.equal(await page.locator('.editor-panel .linked-id-action,.feedback .linked-id-action').count(),0,'The matching link is outside the IDE and independent of quiz feedback');
   };
   const check=()=>activate(page.getByRole('button',{name:'Check code',exact:true}));
   const paragraph=page.frameLocator('iframe.browser-result-preview').locator('p');
@@ -44,7 +47,7 @@ try{
    await back();assert.match(await page.locator('.drawer-summary').textContent(),new RegExp(`0 of ${lessons.html.length}`));
   }else{await activate(page.locator('.course-card.py-card'));await choose(html.title);}
 
-  assert.ok(await page.getByRole('button',{name:'Style this paragraph in CSS →',exact:true}).isVisible(),'HTML can always switch to CSS');
+  assert.ok(await page.getByRole('button',{name:'See matching CSS →',exact:true}).isVisible(),'HTML can always switch to CSS');
   await switchPosition();await style();await switchPosition();await back();
   assert.equal(await editor.inputValue(),'','An empty HTML draft survives switching');
   assert.equal(await page.getByRole('button',{name:'Next lesson →',exact:true}).count(),0,'Switching does not mark HTML correct');
@@ -53,7 +56,7 @@ try{
   await editor.fill(unfinishedHtml);await style();await editor.fill(unfinishedCss);await back();
   assert.equal(await editor.inputValue(),unfinishedHtml,'Unfinished HTML survives switching');
   await check();await page.locator('.feedback.wrong').waitFor();
-  assert.ok(await page.getByRole('button',{name:'Style this paragraph in CSS →',exact:true}).isVisible(),'A wrong answer does not hide the switch');
+  assert.ok(await page.getByRole('button',{name:'See matching CSS →',exact:true}).isVisible(),'A wrong answer does not hide the switch');
   await style();assert.equal(await editor.inputValue(),unfinishedCss,'Unfinished CSS survives switching');
   await back();
 
@@ -62,7 +65,7 @@ try{
   assert.equal(await paragraph.textContent(),'CSS turns this paragraph blue.');
   assert.equal(await colour(),'rgb(0, 0, 0)','The HTML ID alone does not change the text colour');
   await activate(page.locator('.live-web-panel').getByRole('button',{name:'Clear check',exact:true}));
-  assert.ok(await page.getByRole('button',{name:'Style this paragraph in CSS →',exact:true}).isVisible(),'Clear leaves both directions available');
+  assert.ok(await page.getByRole('button',{name:'See matching CSS →',exact:true}).isVisible(),'Clear leaves both directions available');
   await style();await back();
   assert.equal(await editor.inputValue(),htmlAttempt);
   await check();await page.locator('.feedback.correct').waitFor();

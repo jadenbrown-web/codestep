@@ -33,11 +33,20 @@ try{
   };
   const byKind=kind=>lessons.css.find(lesson=>lesson.referenceKind===kind);
   const cssCode=()=>page.locator('.stylesheet-primary-code').textContent();
-  const matchingLink=()=>page.locator('.font-featured-example>.colour-lesson-link');
+  const matchingLink=()=>page.locator('.font-featured-example>.colour-lesson-link,.web-practice-heading>.paired-lesson-navigation>.colour-lesson-link');
+  let matchingAnchor=null;
   const matchingLinkPlacement=async()=>{
    assert.equal(await matchingLink().count(),1,'Paired lessons expose one direct matching-language link');
-   const placement=await matchingLink().evaluate(link=>{const featured=link.parentElement,title=featured.querySelector('.font-example-heading').getBoundingClientRect(),source=featured.querySelector('.stylesheet-file-pair,.visual-example-code').getBoundingClientRect(),button=link.getBoundingClientRect();return {visible:button.height>=44,afterTitle:button.top>=title.bottom-1,beforeCode:button.bottom<=source.top+1};});
-   assert.deepEqual(placement,{visible:true,afterTitle:true,beforeCode:true},'The HTML/CSS switch always follows the title and precedes the example code');
+   const placement=await matchingLink().evaluate(link=>{
+    const featured=link.closest('.font-featured-example,.web-practice-heading'),workspace=link.closest('.workspace');
+    const title=(featured.querySelector('.font-example-heading')??featured.firstElementChild).getBoundingClientRect();
+    const source=workspace.querySelector('.stylesheet-file-pair,.html-example-file,.css-practice-files,.editor-panel,.visual-example-code').getBoundingClientRect(),button=link.getBoundingClientRect();
+    return {x:button.left,y:button.top,height:button.height,headingGap:button.top-title.bottom,beforeCode:button.bottom<=source.top+1,outsideEditor:!link.closest('.editor-panel')};
+   });
+   assert.equal(placement.height,44,'The language switch uses a fixed 44px row');
+   assert.ok(Math.abs(placement.headingGap-8)<1,'Every language switch has the same eight-pixel gap after its heading');
+   assert.ok(placement.beforeCode&&placement.outsideEditor,'The HTML/CSS switch is above the example files and outside the IDE');
+   if(matchingAnchor)for(const key of ['x','y'])assert.ok(Math.abs(placement[key]-matchingAnchor[key])<1,`${width} ${theme}: the matching-language link keeps the same ${key} position across lessons and languages`);else matchingAnchor=placement;
   };
   const copy=async locator=>{await locator.click();return page.evaluate(()=>window.copied);};
   const copyFiles=async()=>({css:await copy(page.locator('.stylesheet-file-pair>.stylesheet-file').first().locator('.copy-code-button')),html:await inHtmlFile(page,width,file=>copy(file.getByRole('button',{name:'Copy matching HTML file code',exact:true}))) });
@@ -80,7 +89,12 @@ try{
     await page.getByRole('button',{name:'See matching HTML →',exact:true}).click();await matchingLinkPlacement();
     const htmlKind=lesson.referenceKind==='colours'?'named-colours':lesson.referenceKind;
     assert.equal(await page.locator('.lesson-copy h1').textContent(),lessons.html.find(item=>item.referenceKind===htmlKind).title,'The direct link opens the corresponding HTML lesson');
-    await matchingLink().click();assert.equal(await cssCode(),before,'The direct return link retains the CSS example');
+    await matchingLink().click();await matchingLinkPlacement();assert.equal(await cssCode(),before,'The direct return link retains the CSS example');
+   }else if(lesson.idLesson){
+    const draft=await page.getByRole('textbox',{name:'Code editor',exact:true}).inputValue();
+    await matchingLinkPlacement();await matchingLink().click();await matchingLinkPlacement();
+    assert.equal(await page.locator('.lesson-copy h1').textContent(),lessons.html.find(item=>item.idLesson==='html').title,'ID links open the corresponding HTML lesson');
+    await matchingLink().click();await matchingLinkPlacement();assert.equal(await page.getByRole('textbox',{name:'Code editor',exact:true}).inputValue(),draft,'The direct ID return link preserves the CSS draft');
    }
    if(width<=850&&lesson.referenceKind==='padding')await page.screenshot({path:`/tmp/mobile-css-main-${width}-${theme}.png`});
    await inHtmlFile(page,width,async file=>{
@@ -135,13 +149,13 @@ try{
   assert.match(await cssCode(),/color: #FFA500;/);assert.match(await page.locator('.lesson-copy').textContent(),/#FFA500/,'The explanation follows the selected hex colour');await loadFiles(await copyFiles(),'p',{colour:'rgb(255, 165, 0)'});
   await openHtmlLesson(page,width);assert.match(await page.locator('.font-featured-example .example-syntax-code').textContent(),/color: orange;/);
   if(width<=850){
-   await page.getByRole('button',{name:'See Orange as a hex value in CSS →',exact:true}).click();
+   await page.getByRole('button',{name:'See matching CSS →',exact:true}).click();
    await choose(byKind('padding'));const before=await cssCode();
    await openHtmlFile(page,width);await page.keyboard.press('Escape');await phoneFileView(page).waitFor({state:'detached'});await page.waitForFunction(()=>!window.history.state?.codestepHtmlFile);assert.equal(await cssCode(),before,'Escape returns to the same CSS example');assert.equal(await page.getByRole('button',{name:'View HTML file',exact:true}).evaluate(el=>el===document.activeElement),true);
    await openHtmlFile(page,width);const fileText=await phoneFileView(page).locator('.companion-html-code').textContent();await page.goBack();await phoneFileView(page).waitFor({state:'detached'});assert.equal(await cssCode(),before,'Browser Back returns to the same CSS example');await page.goForward();await phoneFileView(page).waitFor();assert.equal(await phoneFileView(page).locator('.companion-html-code').textContent(),fileText,'Browser Forward reopens the same HTML file');await closeHtmlFile(page,width);assert.equal(await cssCode(),before);
    await openHtmlFile(page,width);assert.equal(await phoneFileView(page).evaluate(el=>el.scrollTop),0,'Reopening starts at the top');await page.setViewportSize({width:1400,height:900});await phoneFileView(page).waitFor({state:'detached'});await page.waitForFunction(()=>!window.history.state?.codestepHtmlFile);assert.equal(await page.locator('.stylesheet-file-pair .stylesheet-file').count(),2,'Resizing restores the unchanged desktop pair');assert.equal(await page.evaluate(()=>document.body.style.overflow),'','Resize releases the page scroll lock');assert.equal(await cssCode(),before);
    await page.setViewportSize({width,height:width===320?568:700});await page.getByRole('button',{name:'View HTML file',exact:true}).waitFor();
-   if(width===390&&theme==='light'){const id=lessons.css.find(lesson=>lesson.idLesson==='css');await choose(id);const editor=page.getByRole('textbox',{name:'Code editor',exact:true});await editor.fill(id.answer);await page.getByRole('button',{name:'Check code',exact:true}).click();await page.locator('.feedback.correct').waitFor();const draft=await editor.inputValue();await openHtmlLesson(page,width);assert.equal(await page.locator('.lesson-copy h1').textContent(),lessons.html.find(lesson=>lesson.idLesson==='html').title);await page.getByRole('button',{name:'Style this paragraph in CSS →',exact:true}).click();assert.equal(await editor.inputValue(),draft,'ID lesson navigation retains the CSS draft');await page.locator('.feedback.correct').waitFor();await page.getByRole('button',{name:'Expand editor',exact:true}).click();await openHtmlFile(page,width);await page.keyboard.press('Escape');await phoneFileView(page).waitFor({state:'detached'});await page.waitForFunction(()=>!window.history.state?.codestepHtmlFile);assert.equal(await page.locator('.workspace.editor-expanded').count(),1,'Escape closes the file screen without restoring the editor behind it');await page.getByRole('button',{name:'Restore editor',exact:true}).click();}
+   if(width===390&&theme==='light'){const id=lessons.css.find(lesson=>lesson.idLesson==='css');await choose(id);const editor=page.getByRole('textbox',{name:'Code editor',exact:true});await editor.fill(id.answer);await page.getByRole('button',{name:'Check code',exact:true}).click();await page.locator('.feedback.correct').waitFor();const draft=await editor.inputValue();await openHtmlLesson(page,width);assert.equal(await page.locator('.lesson-copy h1').textContent(),lessons.html.find(lesson=>lesson.idLesson==='html').title);await page.getByRole('button',{name:'See matching CSS →',exact:true}).click();assert.equal(await editor.inputValue(),draft,'ID lesson navigation retains the CSS draft');await page.locator('.feedback.correct').waitFor();await page.getByRole('button',{name:'Expand editor',exact:true}).click();await openHtmlFile(page,width);await page.keyboard.press('Escape');await phoneFileView(page).waitFor({state:'detached'});await page.waitForFunction(()=>!window.history.state?.codestepHtmlFile);assert.equal(await page.locator('.workspace.editor-expanded').count(),1,'Escape closes the file screen without restoring the editor behind it');await page.getByRole('button',{name:'Restore editor',exact:true}).click();}
   }
   assert.deepEqual(errors,[]);
   console.log(`PASS ${width} ${theme}: every linked CSS file, responsive pair order, flat copy controls, HTML navigation, preserved choices and runnable copied files`);

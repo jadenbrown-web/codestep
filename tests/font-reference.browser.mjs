@@ -24,7 +24,12 @@ try {
       assert.deepEqual(await page.locator('.stylesheet-file header>b').allTextContents(),viewport.width<=850?['styles.css']:['styles.css','index.html']);
       assert.equal(await page.locator('.font-featured-example>.matching-html-lesson-link').count(),1,'The matching HTML lesson is available above the code on every screen');
       await inHtmlFile(page,viewport.width,async file=>{assert.match(await file.locator('.companion-html-code').textContent(),/<link rel="stylesheet" href="styles.css">\n<p>Courier New<\/p>/);if(viewport.width<=850){assert.equal(await file.locator('header h1').textContent(),'index.html');assert.equal(await file.getByRole('button',{name:'Open HTML lesson',exact:true}).count(),1);}else assert.equal(await file.getByRole('button',{name:'See matching HTML →',exact:true}).count(),0,'Desktop navigation is above both files rather than buried in the HTML card');});
-    }else assert.equal(await page.getByRole('button',{name:'See matching CSS →',exact:true}).count(),1);
+    }else{
+      assert.equal(await page.getByRole('button',{name:'See matching CSS →',exact:true}).count(),1);
+      assert.equal(await page.locator('.html-example-file>header>b').textContent(),'index.html');
+      assert.equal(await page.locator('.html-example-file>header .copy-code-button').count(),1,'HTML and CSS place copy beside the filename');
+    }
+    assert.equal(await page.locator('.stylesheet-file .settings-button,.stylesheet-file .editor-mode-toggle').count(),0,'Global controls are outside the source file cards');
     assert.equal(await page.locator('[data-font] code').count(),0);
     assert.equal(await page.locator('.font-example-label').count(),20);
     const labelFont=await page.locator('[data-font="Lucida Console"] .font-example-label').evaluate(el=>getComputedStyle(el).fontFamily);

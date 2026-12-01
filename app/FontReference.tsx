@@ -1,4 +1,4 @@
-import CopyCodeButton from "./CopyCodeButton";
+import HtmlExample from "./HtmlExample";
 import StylesheetExample from "./StylesheetExample";
 import React, {useState} from 'react';
 
@@ -8,12 +8,12 @@ export default function FontReference({language, onNext, onAlternate, actions, r
   const selectedFamily = selected.includes(' ') ? `'${selected}'` : selected;
   const selectedLabel = selected === 'system-ui' ? 'System UI' : selected.charAt(0).toUpperCase() + selected.slice(1);
   const exampleCode = language === 'html' ? `<p style="font-family: ${selectedFamily};">${selectedLabel}</p>` : `p { font-family: ${selectedFamily}; }`;
-  return <section className={`html-text-reference font-examples-reference${language === 'css' ? ' linked-files-reference' : ''}`} aria-label="Font examples">
+  return <section className={`html-text-reference font-examples-reference${language === 'css' ? ' linked-files-reference' : ''}${onAlternate?' has-matching-lesson':''}`} aria-label="Font examples">
     <div className="font-featured-example" aria-label="Font code example">
       <div className="font-example-heading"><b>Example · {selectedLabel}</b>{actions && <div className="desktop-pane-actions">{actions}</div>}</div>
       {language === 'css' ? <StylesheetExample css={exampleCode} html={`<p>${selectedLabel}</p>`} copyLabel="font example" onOpenHtml={onAlternate} renderCode={renderCode}/> : <>
         {onAlternate && <button className="colour-lesson-link" onClick={onAlternate}>See matching CSS →</button>}
-        <div className="visual-example-code"><code className="example-syntax-code" tabIndex={0}>{renderCode ? renderCode(exampleCode,'html') : exampleCode}</code><CopyCodeButton iconOnly code={exampleCode} label="font example" /></div>
+        <HtmlExample code={exampleCode} copyLabel="font example" renderCode={renderCode?value=>renderCode(value,'html'):undefined}/>
       </>}
       <span>Choose a font below to see its code here. Copy the example to use it in your page.</span>
     </div>

@@ -39,8 +39,8 @@ try{
    same(await settings(),home,`${property} changes keep Settings fixed`);
   }
 
-  const mode=width>850?await page.locator('.editor-panel .editor-mode-toggle').boundingBox():null;
-  const copy=width>850?await page.locator('.editor-panel .copy-code-button').boundingBox():null;
+  const programmingMode=width>850?await page.locator('.editor-panel .editor-mode-toggle').boundingBox():null;
+  let referenceMode=null;
   for(const kind of ['text','fonts','pages','combined-styles']){
    await render();await page.locator('.course-card.py-card').click();
    const lesson=lessons.html.find(l=>l.referenceKind===kind);
@@ -51,10 +51,10 @@ try{
    if(width>850){
     const controls=await page.locator('.reference-workspace .desktop-pane-actions button').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().x));
     assert.ok(Math.abs(controls[1]-controls[0]-44)<1,'Available actions are packed into adjacent slots');
-    if(kind!=='pages'){
-     const copyBox=await page.locator('.reference-workspace .font-featured-example .copy-code-button').boundingBox();
-     assert.ok(Math.abs(controls[0]-copyBox.x-44)<1,'Copy sits immediately beside mode');
-    }
+    const mode=await page.locator('.reference-workspace .editor-mode-toggle').boundingBox();
+    same(mode,programmingMode,'The global mode slot is shared by programming and web lessons');
+    if(referenceMode)same(mode,referenceMode,'The global mode control stays in the same slot across references');else referenceMode=mode;
+    assert.equal(await page.locator('.reference-workspace .stylesheet-file .settings-button,.reference-workspace .stylesheet-file .editor-mode-toggle').count(),0,'Global controls stay outside source file cards');
    }
 
    if(kind==='pages'){
@@ -78,10 +78,21 @@ try{
    if(width===1952&&theme==='dark'&&kind==='pages')await page.screenshot({path:'/tmp/codestep-pages-clean.png'});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   }
-  if(width>850)for(const language of ['html','css']){
-   await render();await page.locator(language==='html'?'.course-card.py-card':'.course-card.css-card').click();
-   const alignment=await page.locator('.editor-panel').evaluate(el=>{const bar=el.querySelector('.panel-bar').getBoundingClientRect(),settings=el.querySelector('.settings-button').getBoundingClientRect();return {right:bar.right,settingsRight:settings.right,height:settings.height};});
-   assert.ok(Math.abs(alignment.right-alignment.settingsRight)<1,`${language}: the final Settings slot reaches the file header edge without an empty Compare slot`);assert.equal(alignment.height,44);
+  if(width>850){
+   let quizControls=null;
+   for(const language of ['html','css']){
+    await render();await page.locator(language==='html'?'.course-card.py-card':'.course-card.css-card').click();
+    const toolbar=page.locator('.web-practice-heading');await toolbar.waitFor();
+    same(await settings(),home,`${language}: shared Settings stays at the workspace edge`);
+    same(await toolbar.locator('.editor-mode-toggle').boundingBox(),referenceMode,`${language}: mode uses the same slot as reference lessons`);
+    assert.equal(await page.locator('.editor-panel .settings-button,.editor-panel .editor-mode-toggle,.editor-panel .editor-expand-button:visible,.editor-panel .editor-reset-button:visible').count(),0,'Global lesson controls are above the files rather than inside the code editor');
+    const controls={};
+    for(const label of ['Expand editor','Reset code','Use blocks','Settings']){
+     const button=toolbar.getByRole('button',{name:label,exact:true});const box=await button.boundingBox();assert.equal(box.width,44);assert.equal(box.height,44);controls[label]=box;
+    }
+    if(quizControls)for(const label of Object.keys(controls))same(controls[label],quizControls[label],`${language}: ${label} stays fixed when changing language`);else quizControls=controls;
+    const fileCopy=page.locator('.editor-panel .panel-bar .copy-code-button');assert.equal(await fileCopy.count(),1,'The primary file keeps its own copy control');
+   }
   }
   assert.deepEqual(errors,[]);console.log(`PASS ${width} ${theme}: full C# filename, single demo frame, clean HTML files and stable shared toolbar slots`);await page.close();
  }

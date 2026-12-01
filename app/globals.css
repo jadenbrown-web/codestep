@@ -2585,3 +2585,41 @@ html[data-theme] .paired-lesson-navigation>.linked-id-action{width:auto;max-widt
  .lesson-shell:not(.reference-mode) .editor-panel .panel-bar:not(:has(.compare-language-button)){grid-template-columns:minmax(0,1fr) 220px}
  .lesson-shell:not(.reference-mode) .editor-panel .panel-bar:not(:has(.compare-language-button))>.panel-actions{width:220px}
 }
+
+/* Paired lessons anchor navigation to the same header, never to code height. */
+html[data-theme] .reference-workspace .has-matching-lesson>.font-featured-example,
+html[data-theme] .web-practice-heading{display:flex;flex:none;flex-direction:column;gap:8px;margin:0;padding:0 8px 8px;background:var(--app-surface);color:var(--app-text)}
+html[data-theme] .reference-workspace .has-matching-lesson .font-example-heading,
+html[data-theme] .web-practice-heading .font-example-heading{box-sizing:border-box;flex:none;height:44px;min-height:44px;margin:0;align-items:center}
+.web-practice-heading .font-example-heading{position:relative;padding-right:176px}
+.web-practice-heading .font-example-heading>b{overflow:hidden;max-height:36px;font:700 14px/18px var(--sans);color:var(--app-accent)}
+html[data-theme] .reference-workspace .has-matching-lesson>.font-featured-example>.colour-lesson-link,
+html[data-theme] .web-practice-heading .linked-id-action{box-sizing:border-box;flex:none;align-self:flex-start;width:176px;max-width:100%;height:44px;min-height:44px;max-height:44px;margin:0;padding:8px 10px;border:0;border-radius:var(--lesson-radius);background:var(--app-selected);color:var(--app-text);font:650 14px/20px var(--sans);white-space:nowrap;cursor:pointer}
+.web-practice-heading .paired-lesson-navigation{margin:0;padding:0}
+/* Source cards own their copy control; workspace functions sit above the files. */
+html[data-theme] .reference-workspace .html-example-file .visual-example-code{min-height:0;margin:0;padding:4px 8px 10px}
+html[data-theme] .reference-workspace .html-example-file .visual-example-code>code{flex:1;max-width:100%;padding:0;font:inherit}
+html[data-theme] .web-lesson .workspace:not(.reference-workspace){overflow-y:auto}
+.web-practice-heading{min-width:0;border-radius:var(--lesson-radius)}
+.web-workspace-actions{position:absolute;top:0;right:-8px;display:flex;align-items:center;gap:0;height:44px}
+.web-workspace-actions :is(.desktop-pane-actions,.lesson-actions){display:contents}
+html[data-theme] .web-workspace-actions button[aria-label]{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--app-text);box-shadow:none;transform:none}
+.web-workspace-actions button svg{display:block;width:20px;height:20px}
+.web-workspace-actions :is(.editor-action-label,.settings-button>span){display:none}
+.web-lesson .workspace>.editor-panel{min-height:124px}
+.mobile-web-editor-actions{display:contents}
+html[data-theme] .web-lesson .editor-panel>.panel-bar{display:grid;grid-template-columns:minmax(0,1fr) 140px}
+html[data-theme] .web-lesson .editor-panel>.panel-bar>.panel-actions{display:flex;align-items:center;justify-content:flex-end;gap:0;width:140px;padding:0 8px 0 0}
+@media(min-width:851px){
+ .mobile-web-editor-actions{display:none}
+ .desktop-pane-actions .lesson-actions>.compare-language-button{order:-1}
+ .reference-workspace .font-featured-example .font-example-heading{padding-right:88px}
+ html[data-theme] .web-lesson .editor-panel>.panel-bar{grid-template-columns:minmax(0,1fr) 52px}
+ html[data-theme] .web-lesson .editor-panel>.panel-bar>.panel-actions{width:52px}
+}
+@media(max-width:850px){
+ .web-workspace-actions{display:none}
+ .reference-workspace .html-text-reference .font-example-heading{padding-right:0}
+ .web-practice-heading .font-example-heading{padding-right:0}
+ .text-tag-reference>.html-tag-grid{grid-template-rows:repeat(9,minmax(56px,1fr))}
+}

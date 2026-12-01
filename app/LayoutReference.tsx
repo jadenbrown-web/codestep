@@ -1,7 +1,7 @@
 "use client";
 import React from 'react';
 import BrowserResultPreview from './BrowserResultPreview';
-import CopyCodeButton from './CopyCodeButton';
+import HtmlExample from './HtmlExample';
 import {linkedStylesheetHtml} from './StylesheetCompanion';
 import StylesheetExample from './StylesheetExample';
 import useReferenceSpace from './useReferenceSpace';
@@ -36,10 +36,10 @@ export default function LayoutReference({kind,language,options,onChange,onAltern
  const space=useReferenceSpace(code);
  const titles={alignment:'Text alignment',positioning:'Precise text position','combined-styles':language==='html'?'One style attribute, three properties':'One rule, three properties'};
  const adjust=(patch:Partial<LayoutOptions>)=>onChange({...options,...patch});
- return <section ref={space} className="html-text-reference layout-reference" aria-label={`${titles[kind]} examples`} data-layout-kind={kind}>
+ return <section ref={space} className="html-text-reference layout-reference has-matching-lesson" aria-label={`${titles[kind]} examples`} data-layout-kind={kind}>
   <div className="font-featured-example">
    <div className="font-example-heading"><b>Example · {titles[kind]}</b><div className="desktop-pane-actions">{actions}</div></div>
-   {language==='html'?<><button className="colour-lesson-link" onClick={onAlternate}>See matching CSS →</button><div className="visual-example-code css-featured-code"><code className="example-syntax-code layout-primary-code" tabIndex={0} aria-label="Lesson example code">{renderCode(code,language)}</code><CopyCodeButton iconOnly code={code} label="layout example" /></div></>:<StylesheetExample css={code} html={example.companion} copyLabel="layout example" primaryClassName="layout-primary-code" onOpenHtml={onAlternate} renderCode={renderCode}/>}
+   {language==='html'?<><button className="colour-lesson-link" onClick={onAlternate}>See matching CSS →</button><HtmlExample code={code} copyLabel="layout example" codeClassName="layout-primary-code" visualClassName="css-featured-code" codeLabel="Lesson example code" renderCode={value=>renderCode(value,'html')}/></>:<StylesheetExample css={code} html={example.companion} copyLabel="layout example" primaryClassName="layout-primary-code" onOpenHtml={onAlternate} renderCode={renderCode}/>}
   </div>
   <div className="layout-reference-body">
    <div className="layout-controls">

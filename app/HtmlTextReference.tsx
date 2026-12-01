@@ -1,4 +1,4 @@
-import CopyCodeButton from "./CopyCodeButton";
+import HtmlExample from "./HtmlExample";
 import React, { createElement, useState } from 'react';
 
 type ExampleTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'b' | 'strong' | 'i' | 'em' | 'mark' | 'small' | 'del' | 'ins' | 'sub' | 'sup' | 'a';
@@ -29,7 +29,7 @@ export default function HtmlTextReference({ onNext, actions, renderCode }: { onN
   return <section className="text-reference-preview html-text-reference text-tag-reference" aria-label="HTML text examples">
     <div className="font-featured-example" aria-label="Text elements code example">
       <div className="font-example-heading"><b>Example · {label}</b><div className="desktop-pane-actions">{actions}</div></div>
-      <div className="visual-example-code"><code className="example-syntax-code">{renderCode ? renderCode(selected.code) : selected.code}</code><CopyCodeButton iconOnly code={selected.code} label="text elements example" /></div>
+      <HtmlExample code={selected.code} copyLabel="text elements example" renderCode={renderCode}/>
     </div>
     <div className="html-tag-grid">
       {HTML_TEXT_EXAMPLES.map(example => <article className="html-tag-example" data-html-tag={example.tag} data-example={example.tag === selectedTag || undefined} aria-label={`<${example.tag}> example`} key={example.tag}>
