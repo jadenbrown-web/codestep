@@ -14,7 +14,7 @@ try {
     await page.setContent(`<html data-theme="${theme}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><body><div id="fixture-root"></div></body></html>`);
     await page.evaluate(language=>window.fixtureLanguage=language,language);await page.addScriptTag({content:compiled.outputFiles[0].text});
     await page.locator('[data-font]').first().waitFor();
-    if(language==='css'&&viewport.width<=850)await page.getByRole('button',{name:'View HTML file',exact:true}).waitFor();
+    if(language==='css'&&viewport.width<=850)await page.getByRole('button',{name:'See matching HTML →',exact:true}).waitFor();
     assert.equal(await page.locator('[data-font]').count(),20);
     assert.equal(await page.locator('.reference-pane-toolbar').count(),0,'no detached Fonts header');
     assert.equal(await page.locator('.font-example-heading .desktop-pane-actions').count(),1,'controls are inside the example pane');
@@ -22,8 +22,8 @@ try {
     if(language==='css'){
       assert.equal(await page.locator('.stylesheet-file-pair .stylesheet-file').count(),viewport.width<=850?1:2);
       assert.deepEqual(await page.locator('.stylesheet-file header>b').allTextContents(),viewport.width<=850?['styles.css']:['styles.css','index.html']);
-      assert.equal(await page.locator('.font-featured-example>.matching-html-lesson-link').count(),1,'The matching HTML lesson is available above the code on every screen');
-      await inHtmlFile(page,viewport.width,async file=>{assert.match(await file.locator('.companion-html-code').textContent(),/<link rel="stylesheet" href="styles.css">\n<p>Courier New<\/p>/);if(viewport.width<=850){assert.equal(await file.locator('header h1').textContent(),'index.html');assert.equal(await file.getByRole('button',{name:'Open HTML lesson',exact:true}).count(),1);}else assert.equal(await file.getByRole('button',{name:'See matching HTML →',exact:true}).count(),0,'Desktop navigation is above both files rather than buried in the HTML card');});
+      assert.equal(await page.locator('.font-featured-example>.matching-html-lesson-link').isVisible(),viewport.width<=850,'Only phones need a primary control to reveal the HTML file');
+      await inHtmlFile(page,viewport.width,async file=>{assert.match(await file.locator('.companion-html-code').textContent(),/<link rel="stylesheet" href="styles.css">\n<p>Courier New<\/p>/);if(viewport.width<=850){assert.equal(await file.locator('header h1').textContent(),'index.html');assert.equal(await file.getByRole('button',{name:'Open HTML lesson',exact:true}).count(),1);}else{assert.equal(await page.getByRole('button',{name:'See matching HTML →',exact:true}).isVisible(),false,'Desktop already shows the HTML source beside CSS');assert.equal(await file.getByRole('button',{name:'Open HTML lesson',exact:true}).count(),1,'The secondary link opens the related lesson rather than duplicating the visible file');}});
     }else{
       assert.equal(await page.getByRole('button',{name:'See matching CSS →',exact:true}).count(),1);
       assert.equal(await page.locator('.html-example-file>header>b').textContent(),'index.html');

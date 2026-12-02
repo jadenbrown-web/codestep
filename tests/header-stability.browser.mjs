@@ -92,6 +92,7 @@ try{
     }
     if(quizControls)for(const label of Object.keys(controls))same(controls[label],quizControls[label],`${language}: ${label} stays fixed when changing language`);else quizControls=controls;
     const fileCopy=page.locator('.editor-panel .panel-bar .copy-code-button');assert.equal(await fileCopy.count(),1,'The primary file keeps its own copy control');
+    if(language==='css'){assert.equal(await toolbar.locator('.mobile-html-file-control').isVisible(),false,'Desktop does not repeat a primary reveal button for an already visible HTML file');assert.ok(await page.locator('.css-editor-companion .companion-html-code').isVisible());}
    }
   }
   assert.deepEqual(errors,[]);console.log(`PASS ${width} ${theme}: full C# filename, single demo frame, clean HTML files and stable shared toolbar slots`);await page.close();

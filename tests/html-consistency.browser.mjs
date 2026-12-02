@@ -70,7 +70,7 @@ try{
    assert.equal(await files.count(),width<=850?1:2,'Desktop shows both files; phones reserve the pane for CSS');
    assert.equal(await files.first().locator('header>b').textContent(),'styles.css');
    if(width>850){const boxes=await files.evaluateAll(es=>es.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,right:r.right};}));assert.ok(boxes[0].right<=boxes[1].x,'CSS stays on the left and matching HTML on the right');}
-   else{assert.equal(await root.locator('.companion-html-code').count(),0,'Phone HTML content is on its own screen');assert.equal(await root.getByRole('button',{name:'View HTML file',exact:true}).count(),1);}
+   else{assert.equal(await root.locator('.companion-html-code').count(),0,'Phone HTML content is on its own screen');assert.equal(await root.getByRole('button',{name:'See matching HTML →',exact:true}).count(),1);}
    const checkCopy=async copy=>{
     await copy.hover();
     const state=await copy.evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect(),header=el.closest('header').getBoundingClientRect();return {background:s.backgroundColor,border:s.borderTopWidth,shadow:s.boxShadow,width:r.width,height:r.height,fits:r.x>=header.x&&r.right<=header.right+1};});

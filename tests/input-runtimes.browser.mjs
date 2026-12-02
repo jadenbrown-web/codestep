@@ -65,6 +65,14 @@ try{
   assert.match(await dialog.locator('.comparison-code-space').first().textContent(),/let name = prompt/);
   await dialog.getByRole('button',{name:'Back to lesson',exact:true}).click();
   assert.match(await page.locator('textarea[aria-label="Code editor"]').inputValue(),/let name = prompt/,'Compare switches leave practice code unchanged');
+  await page.getByRole('button',{name:'Go home',exact:true}).click();await page.locator('.course-card.cs-card').click();
+  if(width<=850)await page.getByRole('button',{name:'Lesson',exact:true}).click();
+  const setup=page.locator('.dotnet-setup');await setup.waitFor();
+  for(const [label,expected]of [['Check the installation','dotnet --version'],['Create a console project','dotnet new console'],['Build and run the project','dotnet run']]){
+   await setup.getByRole('button',{name:`Copy ${label} command code`,exact:true}).click();assert.equal(await page.evaluate(()=>window.copiedCode),expected,'Each .NET step copies only its own command');
+  }
+  await setup.getByRole('button',{name:'Copy .NET SDK download link code',exact:true}).click();assert.equal(await page.evaluate(()=>window.copiedCode),'https://dotnet.microsoft.com/download/dotnet');
+  assert.match(await setup.innerText(),/SDK includes the C# compiler/);assert.match(await setup.innerText(),/does not install the SDK/);assert.equal(await setup.locator('article').count(),5);
   await page.close();
   console.log(`PASS ${width}: opposite examples swap correctly, exact copies, switching clears attempts and browser practice validates`);
  }

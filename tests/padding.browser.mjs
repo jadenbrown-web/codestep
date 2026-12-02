@@ -57,16 +57,16 @@ try{
   assert.equal(await copy('Copy padding example code'),await code());
   await page.getByRole('button',{name:'See matching CSS →',exact:true}).click();await padding(expected);
   assert.equal(await page.locator('.stylesheet-file-pair .stylesheet-file').count(),width<=850?1:2);assert.match(await code(),/^p \{/);
-  if(width<=850){assert.equal(await page.locator('.stylesheet-file-pair .stylesheet-companion').count(),0,'The HTML file does not take space beneath phone CSS');assert.equal(await page.getByRole('button',{name:'View HTML file',exact:true}).count(),1);}
+  if(width<=850){assert.equal(await page.locator('.stylesheet-file-pair .stylesheet-companion').count(),0,'The HTML file does not take space beneath phone CSS');assert.equal(await page.getByRole('button',{name:'See matching HTML →',exact:true}).count(),1);}
   const html=await copy('Copy matching HTML file code'),css=await copy('Copy padding example code');
   assert.equal(html,'<link rel="stylesheet" href="styles.css">\n<p>Welcome to my website</p>\n<p>Thank you for visiting</p>');assert.doesNotMatch(html,/style=/);
   if(width<=850){
    const before=await code();
    await openHtmlFile(page,width);await page.keyboard.press('Escape');await phoneFileView(page).waitFor({state:'detached'});await page.waitForFunction(()=>!window.history.state?.codestepHtmlFile);
-   assert.equal(await page.getByRole('button',{name:'View HTML file',exact:true}).evaluate(el=>document.activeElement===el),true,'Escape closes the popup and restores the file launcher');
+   assert.equal(await page.getByRole('button',{name:'See matching HTML →',exact:true}).evaluate(el=>document.activeElement===el),true,'Escape closes the popup and restores the file launcher');
    await openHtmlFile(page,width);await page.mouse.click(4,4);await phoneFileView(page).waitFor({state:'detached'});await page.waitForFunction(()=>!window.history.state?.codestepHtmlFile);
    assert.equal(await code(),before,'Dismissing the popup preserves CSS choices');
-   assert.equal(await page.getByRole('button',{name:'View HTML file',exact:true}).evaluate(el=>document.activeElement===el),true,'Backdrop dismissal restores the file launcher');
+   assert.equal(await page.getByRole('button',{name:'See matching HTML →',exact:true}).evaluate(el=>document.activeElement===el),true,'Backdrop dismissal restores the file launcher');
   }
   const saved=await browser.newPage({viewport:{width,height:700}});
   await saved.route('https://saved-example.test/**',route=>route.fulfill({contentType:route.request().url().endsWith('.css')?'text/css':'text/html',body:route.request().url().endsWith('.css')?css:html}));

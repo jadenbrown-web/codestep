@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
+import {openHtmlLesson} from './web-file-helpers.mjs';
 const source=fs.readFileSync('app/page.tsx','utf8'),start=source.indexOf('{',source.indexOf('const lessons:'));
 const lessons=JSON.parse(source.slice(start,source.indexOf('\n};',start)+2));
 const html=lessons.html.find(item=>item.idLesson==='html'),css=lessons.css.find(item=>item.idLesson==='css');
@@ -27,9 +28,10 @@ try{
   };
   const editor=page.getByRole('textbox',{name:'Code editor',exact:true});
   const style=()=>activate(page.getByRole('button',{name:'See matching CSS →',exact:true}));
-  const back=()=>activate(page.getByRole('button',{name:'See matching HTML →',exact:true}));
+  const back=()=>openHtmlLesson(page,width);
   let switchAnchor=null;
   const switchPosition=async()=>{
+   if(width>850&&await page.locator('.stylesheet-companion').count()){assert.equal(await page.getByRole('button',{name:'See matching HTML →',exact:true}).isVisible(),false,'Desktop CSS already displays the matching HTML file');assert.ok(await page.locator('.stylesheet-companion').isVisible());assert.ok(await page.locator('.stylesheet-companion').getByRole('button',{name:'Open HTML lesson',exact:true}).isVisible(),'The related instruction remains available as a secondary link');return;}
    const placement=await page.locator('.paired-lesson-navigation').evaluate(el=>{const heading=el.closest('.web-practice-heading'),workspace=el.closest('.workspace'),source=workspace.querySelector('.css-practice-files,.editor-panel').getBoundingClientRect(),link=el.querySelector('button').getBoundingClientRect();return {outsideEditor:!el.closest('.editor-panel'),inSharedHeading:!!heading,beforeCode:link.bottom<=source.top+1,x:link.left,y:link.top,height:link.height};});
    assert.ok(placement.outsideEditor&&placement.inSharedHeading&&placement.beforeCode,'The ID matching-language link belongs to the shared heading above the editor');
    assert.equal(placement.height,44,'ID navigation uses the same fixed link row as reference lessons');
