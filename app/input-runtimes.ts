@@ -27,13 +27,20 @@ export function runCommands(language: string, fileName: string, answer: string):
     if (/\b(?:prompt|document|window)\b/.test(answer)) return [];
     return [{label:'Node.js · terminal',code:`node ${fileName}`,note:'Install Node.js, then run this in the folder containing the file. The node command starts the JavaScript runtime; it is not JavaScript code. VS Code is the editor, not the runtime.'}];
   }
-  if (language === 'cpp') return [
-    {label:'macOS / Linux · Clang',code:`clang++ -std=c++17 ${fileName} -o main && ./main`,note:'Requires Clang. Compile this source file to an executable called main, then run it if compilation succeeds.'},
-    {label:'macOS / Linux · GCC alternative',code:`g++ -std=c++17 ${fileName} -o main && ./main`,note:'Use this instead if GCC is installed. You only need one compiler option.'},
-    {label:'macOS / Linux · run again',code:'./main',note:'Runs the existing executable. After editing the source, compile again before running.'},
-    {label:'Windows PowerShell · MinGW-w64 GCC',code:`g++ -std=c++17 ${fileName} -o main.exe\n.\\main.exe`,note:'Requires MinGW-w64 GCC on PATH. Run the second line only after compilation succeeds. MSVC uses different commands; the macOS/Linux command is not universal.'},
+  if (language === 'cpp') {
+    const executable=fileName.replace(/\.cpp$/i,''),flags=`-std=c++17${/#include\s*<thread>/.test(answer)?' -pthread':''}`;
+    return [
+      {label:'macOS / Linux · compile with GCC',code:`g++ ${flags} ${fileName} -o ${executable}`,note:`Builds only ${fileName} into an executable named ${executable}. Requires GCC. Compile again after saving changes.`},
+      {label:'macOS / Linux · run',code:`./${executable}`,note:'Runs the compiled program. Run this only after compilation succeeds.'},
+      {label:'macOS / Linux · compile with Clang instead',code:`clang++ ${flags} ${fileName} -o ${executable}`,note:'Use this compiler command instead of the GCC command if Clang is installed. Then use the same run command above.'},
+      {label:'Windows PowerShell · compile with GCC',code:`g++ ${flags} ${fileName} -o ${executable}.exe`,note:'Requires MinGW-w64 GCC on PATH. Builds this source file into a Windows executable. MSVC uses different compiler commands.'},
+      {label:'Windows PowerShell · run',code:`.\\${executable}.exe`,note:'Runs the Windows executable. Run this only after compilation succeeds.'},
+    ];
+  }
+  if (language === 'python') return [
+    {label:'Python 3 · macOS / Linux',code:`python3 ${fileName}`,note:'Runs only the named Python file. Save it before running this command.'},
+    {label:'Python 3 · Windows',code:`py ${fileName}`,note:'Uses the Windows Python launcher. Use this alternative if Python 3 is installed through the Windows installer.'},
   ];
-  if (language === 'python') return [{label:'Python 3 · macOS / Linux',code:`python3 ${fileName}`,note:'Requires Python 3. On Windows, the Python launcher command is often py; use the command installed on your system.'}];
   if (language === 'csharp') return [
     {label:'C# · existing project',code:'dotnet run',note:'Run inside the folder containing your .csproj project. Requires the .NET SDK; dotnet run does not automatically create a project.'},
     {label:'C# · single file, .NET 10+',code:`dotnet run --file ${fileName}`,note:'Requires .NET SDK 10 or newer and a supported file-based app. Older SDKs require a project.'},

@@ -72,7 +72,8 @@ try{
    await setup.getByRole('button',{name:`Copy ${label} command code`,exact:true}).click();assert.equal(await page.evaluate(()=>window.copiedCode),expected,'Each .NET step copies only its own command');
   }
   await setup.getByRole('button',{name:'Copy .NET SDK download link code',exact:true}).click();assert.equal(await page.evaluate(()=>window.copiedCode),'https://dotnet.microsoft.com/download/dotnet');
-  assert.match(await setup.innerText(),/SDK includes the C# compiler/);assert.match(await setup.innerText(),/does not install the SDK/);assert.equal(await setup.locator('article').count(),5);
+  assert.match(await setup.innerText(),/SDK includes the C# compiler/);assert.match(await setup.innerText(),/does not install the SDK/);assert.equal(await setup.locator('article').count(),6);
+  await setup.getByRole('button',{name:'Copy Alternative: run only this C# file command code',exact:true}).click();assert.equal(await page.evaluate(()=>window.copiedCode),'dotnet run --file Program.cs');
   await page.close();
   console.log(`PASS ${width}: opposite examples swap correctly, exact copies, switching clears attempts and browser practice validates`);
  }

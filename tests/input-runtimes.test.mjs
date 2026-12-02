@@ -33,10 +33,13 @@ test('the complete Node example runs with terminal input, including spaces',()=>
 });
 test('C++ commands use the actual input filename and distinguish shell platforms',()=>{
  const commands=runCommands('cpp','name.cpp','');
- assert.equal(commands[0].code,'clang++ -std=c++17 name.cpp -o main && ./main');
- assert.equal(commands[2].code,'./main');
- assert.equal(commands[3].code,'g++ -std=c++17 name.cpp -o main.exe\n.\\main.exe');
- assert.match(commands[3].note,/only after compilation succeeds/);
+ assert.equal(commands[0].code,'g++ -std=c++17 name.cpp -o name');
+ assert.equal(commands[1].code,'./name');
+ assert.equal(commands[2].code,'clang++ -std=c++17 name.cpp -o name');
+ assert.equal(commands[3].code,'g++ -std=c++17 name.cpp -o name.exe');
+ assert.equal(commands[4].code,'.\\name.exe');
+ assert.match(commands[4].note,/only after compilation succeeds/);
+ assert.ok(commands.every(command=>!command.code.includes('&&')&&!command.code.includes('\n')),'Compile and run are copied independently');
 });
 test('C# file-based commands clearly require .NET 10+',()=>{
  const commands=runCommands('csharp','name.cs','');
@@ -53,9 +56,11 @@ test('C++ input example compiles and reads a full name',t=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'codestep-input-'));
  try{
   fs.writeFileSync(path.join(directory,'name.cpp'),example.answer);
-  const compile=spawnSync('g++',['-std=c++17','name.cpp','-o','main'],{cwd:directory,encoding:'utf8',timeout:15000});
+  fs.writeFileSync(path.join(directory,'unrelated.cpp'),'This unrelated file must not be compiled');
+  const commands=runCommands('cpp','name.cpp',example.answer);
+  const compile=spawnSync(commands[0].code,{shell:true,cwd:directory,encoding:'utf8',timeout:15000});
   assert.equal(compile.status,0,compile.stderr);
-  const run=spawnSync(path.join(directory,'main'),[],{input:'Alex Brown\n',encoding:'utf8',timeout:5000});
+  const run=spawnSync(commands[1].code,{shell:true,cwd:directory,input:'Alex Brown\n',encoding:'utf8',timeout:5000});
   assert.equal(run.status,0,run.stderr);assert.match(run.stdout,/Hello Alex Brown/);
  }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });

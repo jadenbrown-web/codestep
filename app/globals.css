@@ -2649,3 +2649,39 @@ html[data-theme] .lesson-shell .stylesheet-file>header>b{font:inherit;color:var(
  html[data-theme] .reference-workspace .mobile-html-file-control{box-sizing:border-box;align-self:flex-start;width:176px;height:44px;min-height:44px;max-height:44px;padding:8px 10px;margin:0;font:650 14px/20px var(--sans)}
  .border-reference>.font-featured-example>span{display:none}
 }
+
+/* Every lesson has one outer example zone, including its heading and files. */
+html[data-theme] .lesson-layout .workspace.lesson-example-zone{background:var(--app-surface);border:0;border-radius:var(--lesson-radius);margin:6px;width:calc(100% - 12px);height:calc(100% - 12px);padding:var(--lesson-gutter);gap:6px}
+html[data-theme] .lesson-layout .workspace.lesson-example-zone:not(.editor-expanded){height:calc(100% - 12px)!important}
+html[data-theme] .lesson-example-zone>:is(.web-practice-heading,.html-text-reference,.pages-reference-preview,.comparison-reference-preview){background:transparent;border:0;border-radius:0;box-shadow:none}
+html[data-theme] .lesson-example-zone :is(.font-featured-example,.reference-pane-heading,.web-practice-heading){background:transparent;border-radius:0;box-shadow:none}
+html[data-theme] .lesson-example-zone>:is(.editor-panel,.css-practice-files,.console-panel,.feedback){margin:0}
+html[data-theme] .lesson-layout .lesson-example-zone.reference-workspace .html-text-reference>.font-featured-example{padding:0 0 8px}
+html[data-theme] .lesson-example-zone>.web-practice-heading{padding:0 0 2px}
+.lesson-example-zone :is(.layout-reference-body,.padding-reference-body,.html-tag-grid){padding-inline:0}
+.lesson-example-zone .html-reference-footer{padding-inline:0}
+.lesson-example-zone .pages-reference-preview .file-pair{padding-inline:0}
+.lesson-example-zone .pages-reference-preview .linked-pages-browser{margin-inline:0}
+html[data-theme] .lesson-layout .workspace.lesson-example-zone.editor-expanded{margin:0;height:var(--visible-height,100dvh)}
+@media(min-width:851px){html[data-theme] .lesson-layout .workspace.lesson-example-zone.editor-expanded{width:calc(100% - 260px)}}
+@media(min-width:851px){
+ html[data-theme] .home-shell>.app-header.home-nav{height:72px;min-height:72px;max-height:72px;padding:14px}
+ .home-nav .home-actions>.settings-button{top:14px;right:14px}
+ .lesson-example-zone .web-workspace-actions{right:0}
+}
+@media(max-width:850px){html[data-theme] .lesson-layout .workspace.lesson-example-zone.editor-expanded{width:100%}}
+/* Setup, explanation and each terminal command are separate, copyable steps. */
+.computer-run-guide{font:400 14px/1.6 var(--sans)}
+.computer-run-guide p>code{font:600 .94em var(--mono);color:var(--app-accent);background:transparent}
+.computer-run-steps,.run-commands{display:flex;flex-direction:column;gap:12px}
+.terminal-step{padding:12px;border:0;border-radius:var(--lesson-radius);background:var(--app-raised)}
+.computer-run-guide :is(.terminal-step,.dotnet-setup-step){margin:0;padding:12px;border:0}
+.terminal-step h3{margin:0 0 6px;font:700 15px/1.4 var(--sans)}
+.lesson-study-content .terminal-step p{margin:0 0 8px;font:400 14px/1.6 var(--sans)}
+.terminal-step .runtime-command{margin:0;min-width:0}
+.computer-run-guide .runtime-command{align-items:center}
+html[data-theme] .computer-run-guide .runtime-command pre{margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--app-text);font:600 14px/1.6 var(--mono)}
+html[data-theme] .computer-run-guide .runtime-command pre>code{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--app-text);font:inherit;box-shadow:none}
+.runtime-download{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.runtime-download a{color:var(--app-accent);font-weight:650}
+.runtime-example-note{color:var(--app-muted)}
