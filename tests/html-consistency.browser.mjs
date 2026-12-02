@@ -11,7 +11,8 @@ const refEnd=source.indexOf('}</> : <>',refStart);assert.ok(refEnd>refStart,'Ref
 const reference=source.slice(refStart+1,refEnd+4)+' : null';
 const guideStart=source.indexOf('{(language === "html" || language === "css") && <section className="browser-run-guide"');
 const highlighter=source.slice(source.indexOf('function HighlightedCode('),source.indexOf('\nfunction LearningCode('));
-const guide=source.slice(guideStart,source.indexOf('          {current!.runHint',guideStart));
+const guideEnd=source.indexOf('</section>}',guideStart);assert.ok(guideStart>=0&&guideEnd>guideStart,'Browser setup fixture finds its own complete section');
+const guide=source.slice(guideStart,guideEnd+'</section>}'.length);
 const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import FontReference from './app/FontReference';import HtmlTextReference from './app/HtmlTextReference';import CopyCodeButton from './app/CopyCodeButton';import CssVisualReference from './app/CssVisualReference';import TextColourReference from './app/TextColourReference';import LinkedPagesPreview,{linkedPageCode} from './app/LinkedPagesPreview';
 const language=window.fixtureLanguage||'html',blockMode=false,settingsOpen=false,showComments=false;
 const current={referenceOnly:true,referenceKind:window.fixtureKind,answer:'<p>Full reference</p>'};
@@ -19,7 +20,7 @@ const lessonExample=(lesson)=>lesson.answer;const EditorModeSymbol=()=> <svg vie
 ${highlighter}
 const InlineCode=({code})=><code>{code}</code>;const nextLesson=()=>{};
 ${actions}
-function Fixture(){const [textColour,setTextColour]=React.useState('Red');const [textColourTag,setTextColourTag]=React.useState('h1');const openReferenceLesson=()=>{};return <main className="lesson-shell reference-mode mobile-practice"><header className="app-header lesson-nav">{lessonActions}</header><div className={window.innerWidth>850?"lesson-layout drawer-open":"lesson-layout drawer-closed"}><aside className="lesson-drawer"/><aside className="lesson-copy">${guide}</aside><section className="workspace reference-workspace">{${reference}}</section></div></main>;}createRoot(document.getElementById('root')).render(<Fixture/>);`;
+function Fixture(){const [textColour,setTextColour]=React.useState('Red');const [textColourTag,setTextColourTag]=React.useState('h1');const openReferenceLesson=()=>{};return <main className="lesson-shell reference-mode mobile-practice"><header className="app-header lesson-nav">{lessonActions}</header><div className={window.innerWidth>850?"lesson-layout drawer-open":"lesson-layout drawer-closed"}><aside className="lesson-drawer"/><aside className="lesson-copy">${guide}</aside><section aria-label="Lesson example and practice" className="workspace lesson-example-zone reference-workspace">{${reference}}</section></div></main>;}createRoot(document.getElementById('root')).render(<Fixture/>);`;
 const bundle=await build({stdin:{contents:entry,loader:'tsx',resolveDir:process.cwd()},bundle:true,platform:'browser',format:'iife',write:false,define:{'process.env.NODE_ENV':'"production"'}});
 const css=fs.readFileSync('app/globals.css','utf8');
 const browser=await chromium.launch({headless:true,...(fs.existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{})});
@@ -46,10 +47,12 @@ try{
    const centres=await root.locator('.font-example-heading,.font-featured-example .desktop-pane-actions button').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().height).map(e=>{const r=e.getBoundingClientRect();return r.top+r.height/2;}));
    assert.ok(Math.max(...centres)-Math.min(...centres)<1,'Reference titles and toolbar icons share the standard header centre');
   }
-  const surfaces=await root.locator('.html-text-reference,.pages-reference-preview,.stylesheet-file,.file-pair article,.browser-page-preview,.html-tag-example,.html-reference-next,.reference-next').evaluateAll(es=>es.map(el=>({surface:el.className,radius:getComputedStyle(el).borderRadius})));
+  const surfaces=await root.locator('.stylesheet-file,.file-pair article,.browser-page-preview,.html-tag-example,.html-reference-next,.reference-next').evaluateAll(es=>es.map(el=>({surface:el.className,radius:getComputedStyle(el).borderRadius})));
   assert.ok(surfaces.length>0);
+  assert.deepEqual(await root.evaluate(el=>{const s=getComputedStyle(el);return [s.borderRadius,s.paddingLeft,s.paddingRight];}),['8px','8px','8px'],'One padded outer example zone surrounds every reference');
+  for(const reference of await root.locator(':scope>.html-text-reference,:scope>.pages-reference-preview').all())assert.deepEqual(await reference.evaluate(el=>{const s=getComputedStyle(el);return [s.borderRadius,s.backgroundColor];}),['0px','rgba(0, 0, 0, 0)'],'Reference contents share the outer zone instead of adding another card');
   for(const surface of surfaces)assert.equal(surface.radius,'8px',`${language}/${kind}: ${surface.surface} shares the lesson corner size`);
-  if(kind!=='pages')assert.deepEqual(await root.locator('.font-featured-example').evaluate(el=>{const s=getComputedStyle(el);return [s.paddingLeft,s.paddingRight];}),['8px','8px'],'Every featured example uses the same horizontal inset');
+  if(kind!=='pages')assert.deepEqual(await root.locator('.font-featured-example').evaluate(el=>{const s=getComputedStyle(el);return [s.paddingLeft,s.paddingRight];}),['0px','0px'],'The shared outer zone owns the horizontal inset');
   if(kind!=='pages'){const selected=root.locator('.html-tag-example[data-example="true"]');assert.equal(await selected.count(),1,'Each reference has one selected example');const colours=await selected.evaluate(e=>{const swatch=document.createElement('i');swatch.style.background='var(--app-selected)';e.appendChild(swatch);const result=[getComputedStyle(e).backgroundColor,getComputedStyle(swatch).backgroundColor];swatch.remove();return result;});assert.equal(colours[0],colours[1],'Font, text, colour and border choices share a visible flat highlight');}
   if(kind==='text'){
     const cards=await root.locator('.html-tag-code').evaluateAll(es=>es.map(el=>({base:getComputedStyle(el).color,colours:[...el.querySelectorAll('span')].map(span=>getComputedStyle(span).color)})));
